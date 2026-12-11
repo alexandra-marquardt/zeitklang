@@ -63,6 +63,14 @@ input,textarea,select{font:inherit;font-size:16px;padding:10px 12px;border-radiu
     </div>
   </div>
 
+  <div class="panel" id="auto">
+    <h2>Automatisch zuordnen</h2>
+    <p class="small mute" style="margin:0">Der Zuordnungs-Agent sucht für jedes Werk ohne Spotify-Track den passenden Track und setzt den Startpunkt auf die markante Stelle. Werke ohne passenden Track werden aussortiert. Dauert für alle Werke etwa 5 bis 10 Minuten. Das Gerät dabei nicht sperren.</p>
+    <label class="small"><input type="checkbox" id="autoAll" style="width:auto"> Auch schon zugeordnete Werke neu suchen</label>
+    <div class="row"><button class="main" id="bAuto">Start</button><button id="bAutoStop" disabled>Anhalten</button></div>
+    <div class="prog"><i id="autoProg"></i></div>
+    <p class="small" id="autoMsg" style="margin:0"></p>
+  </div>
   <div class="sticky row"><input id="filter" placeholder="Werkliste filtern" aria-label="Werkliste filtern"><select id="show" aria-label="Anzeigen" style="flex:0 0 11em"><option value="all">Alle</option><option value="open">Ohne Spotify</option><option value="done">Mit Spotify</option></select></div>
   <div class="list" id="list"></div>
 
@@ -104,7 +112,7 @@ function renderList() {
   const norm = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const f = norm($("filter").value.trim()), show = $("show").value;
   const rows = W.filter(w => (show === "all" || (show === "done") === !!w.spotify) && (!f || norm(`${w.composer} ${w.title} ${w.year}`).includes(f)));
-  $("list").innerHTML = rows.map(w => `<button class="item" data-id="${esc(w.id)}"><span class="y">${esc(w.year)}</span><span><b>${esc(w.composer)}</b>${esc(w.title)}</span><span class="tag ${w.spotify ? "ok" : ""}">${w.spotify ? "ab " + esc(ZK.fmt(ZK.toSec(w.start))) : "offen"}</span></button>`).join("");
+  $("list").innerHTML = rows.map(w => `<button class="item" data-id="${esc(w.id)}"><span class="y">${esc(w.year)}</span><span><b>${esc(w.composer)}</b>${esc(w.title)}</span><span class="tag ${w.spotify ? "ok" : ""}">${w.spotify ? "ab " + esc(ZK.fmt(ZK.toSec(w.start))) : (ZK.LS.get("zk-excluded") || []).includes(w.id) ? "kein Track" : "offen"}</span></button>`).join("");
   $("list").querySelectorAll(".item").forEach(b => b.onclick = () => open(W.find(w => w.id === b.dataset.id)));
   renderLogin();
 }
@@ -114,8 +122,8 @@ function open(w) {
   cur = w; pick = w.spotify ? { id: w.spotify } : null;
   $("edit").hidden = false; $("saved").textContent = ""; $("msg").textContent = "";
   $("eTitle").textContent = `${w.composer.split(" ").pop()}: ${w.title}`;
-  $("eSub").textContent = `${w.approx ? "um " : ""}${w.year}${w.performer ? " · bisher: " + w.performer : ""}`;
-  $("q").value = `${w.composer} ${w.title.replace(/[–„“"()]/g, " ")}`.replace(/\bgesamt\b/gi, " ").replace(/\s+/g, " ").trim();
+  $("eSub").textContent = `${w.approx ? "um " : ""}${w.year}${w.hint && w.hint.note ? " · Markante Stelle: " + w.hint.note : ""}${ZK.overlay()[w.id] && ZK.overlay()[w.id].track ? " · Track: " + ZK.overlay()[w.id].track : ""}`;
+  $("q").value = (w.hint && w.hint.q) || `${w.composer} ${w.title.replace(/[–„“"()]/g, " ")}`.replace(/\s+/g, " ").trim();
   $("start").value = w.start != null ? ZK.fmt(ZK.toSec(w.start)) : "";
   $("results").innerHTML = ""; $("tune").hidden = !pick;
   $("tTrack").textContent = pick ? "Gespeicherter Track" : "";
@@ -161,17 +169,81 @@ $("bTest").onclick = () => { if (pick) ZK.play(pick.id, ZK.toSec($("start").valu
 $("bSave").onclick = () => {
   if (!pick) return;
   const start = ZK.toSec($("start").value);
-  ZK.setOverlay(cur.id, { spotify: pick.id, start }); Object.assign(cur, { spotify: pick.id, start });
+  ZK.setOverlay(cur.id, { spotify: pick.id, start }); Object.assign(cur, { spotify: pick.id, start }); ZK.LS.set("zk-excluded", (ZK.LS.get("zk-excluded") || []).filter(x => x !== cur.id));
   $("saved").textContent = `Gespeichert: ab ${ZK.fmt(start)}.`; renderList(); fillJson();
 };
 $("bRemove").onclick = () => { ZK.setOverlay(cur.id, null); delete cur.spotify; cur.start = (window.WORKS.find(w => w.id === cur.id) || {}).start; pick = null; $("tune").hidden = true; $("saved").textContent = ""; renderList(); fillJson(); };
 
-function fillJson() { $("json").value = JSON.stringify(ZK.overlay(), null, 1); }
+function fillJson() { const o = {}; for (const [k, v] of Object.entries(ZK.overlay())) o[k] = { spotify: v.spotify, start: v.start }; o.excluded = ZK.LS.get("zk-excluded") || []; $("json").value = JSON.stringify(o); }
 $("bCopy").onclick = async () => { try { await navigator.clipboard.writeText($("json").value); $("jsonMsg").textContent = "Kopiert."; } catch (e) { $("json").select(); $("jsonMsg").textContent = "Text ist markiert, bitte manuell kopieren."; } };
 $("bImport").onclick = () => {
-  try { const o = JSON.parse($("json").value); let n = 0; for (const [id, v] of Object.entries(o)) if (W.find(w => w.id === id) && v.spotify) { ZK.setOverlay(id, { spotify: String(v.spotify), start: ZK.toSec(v.start) }); n++; }
+  try { const o = JSON.parse($("json").value); let n = 0; if (Array.isArray(o.excluded)) ZK.LS.set("zk-excluded", o.excluded);
+    for (const [id, v] of Object.entries(o)) if (W.find(w => w.id === id) && v && v.spotify) { ZK.setOverlay(id, { spotify: String(v.spotify), start: ZK.toSec(v.start) }); n++; }
     ZK.applyOverlay(W); renderList(); $("jsonMsg").textContent = `${n} Zuordnungen übernommen.`; }
   catch (e) { $("jsonMsg").textContent = "Das ist kein gültiger Text aus „Kopieren“."; }
+};
+
+/* Zuordnungs-Agent */
+const nrm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const BAD = /\b(arr\.?|arranged|arrangement|remix|lo-?fi|relax|sleep|lullaby|karaoke|cover|ringtone|8-bit|chiptune|trap|edm|instrumental version|piano version|guitar version|music box|meditation)\b/;
+function score(t, w) {
+  const h = w.hint || {}, name = nrm(t.name), arts = nrm(t.artists.map(a => a.name).join(" ")), alb = nrm(t.album && t.album.name);
+  const sur = nrm(w.composer.replace(/\(.*?\)/g, "").trim().split(/\s+/).pop());
+  let sc = 0;
+  if (arts.includes(sur)) sc += 3; else if (name.includes(sur) || alb.includes(sur)) sc += 1; else sc -= 5;
+  const must = (h.must || []).map(nrm).filter(Boolean);
+  const hit = must.filter(m => name.includes(m)).length;
+  sc += must.length ? (hit ? 2 * hit : (must.some(m => alb.includes(m)) ? 0 : -3)) : 0;
+  if (h.d) { const r = t.duration_ms / 1000 / h.d; sc += r > 0.6 && r < 1.6 ? 2 : r > 0.4 && r < 2.5 ? 0 : -4; }
+  if (BAD.test(name) || BAD.test(alb)) sc -= 4;
+  return sc;
+}
+async function searchRetry(q) {
+  for (let i = 0; i < 4; i++) {
+    try { return await ZK.search(q); }
+    catch (e) { if (e.status === 429) { await new Promise(r => setTimeout(r, 4000 * (i + 1))); continue; } throw e; }
+  }
+  return null;
+}
+async function findTrack(w) {
+  const h = w.hint || {};
+  const qs = [h.q, `${w.composer.split(" ").pop()} ${w.title.split(" – ")[0]}`, `${w.composer} ${w.title}`].filter(Boolean);
+  for (const q of qs) {
+    const j = await searchRetry(q); const items = (j && j.tracks && j.tracks.items) || [];
+    const best = items.map(t => ({ t, sc: score(t, w) })).sort((a, b) => b.sc - a.sc)[0];
+    if (best && best.sc >= 4) return best.t;
+    await new Promise(r => setTimeout(r, 150));
+  }
+  return null;
+}
+let stopAuto = false;
+$("bAutoStop").onclick = () => { stopAuto = true; };
+$("bAuto").onclick = async () => {
+  if (!ZK.loggedIn()) { $("autoMsg").textContent = "Bitte zuerst mit Spotify verbinden."; return; }
+  stopAuto = false; $("bAuto").disabled = true; $("bAutoStop").disabled = false;
+  const all = $("autoAll").checked, todo = W.filter(w => all || !w.spotify);
+  const ex = new Set(ZK.LS.get("zk-excluded") || []);
+  let ok = 0, none = 0;
+  for (const [i, w] of todo.entries()) {
+    if (stopAuto) break;
+    $("autoProg").style.width = (i / todo.length * 100) + "%";
+    $("autoMsg").textContent = `${i + 1} von ${todo.length}: ${w.composer.split(" ").pop()} … (${ok} gefunden, ${none} aussortiert)`;
+    try {
+      const t = await findTrack(w);
+      if (t) {
+        const h = w.hint || {}, dur = t.duration_ms / 1000;
+        let st = h.d ? Math.round((h.s || 0) * dur / h.d) : 0; st = Math.max(0, Math.min(st, Math.round(dur - 20)));
+        ZK.setOverlay(w.id, { spotify: t.id, start: st, auto: 1, track: `${t.name} · ${t.artists.map(a => a.name).join(", ")}` });
+        Object.assign(w, { spotify: t.id, start: st }); ex.delete(w.id); ok++;
+      } else { ex.add(w.id); none++; }
+      ZK.LS.set("zk-excluded", [...ex]);
+    } catch (e) { $("autoMsg").textContent = err(e); break; }
+    await new Promise(r => setTimeout(r, 120));
+    if (i % 10 === 0) renderList();
+  }
+  $("autoProg").style.width = "100%";
+  $("autoMsg").textContent = `${stopAuto ? "Angehalten" : "Fertig"}: ${ok} Werke zugeordnet, ${none} ohne passenden Track aussortiert. Jetzt unten „Kopieren“ und mir schicken, oder Stichproben in der Liste prüfen.`;
+  $("bAuto").disabled = false; $("bAutoStop").disabled = true; renderList(); fillJson();
 };
 fillJson(); renderList();
 }

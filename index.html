@@ -160,6 +160,7 @@ code{overflow-wrap:anywhere;color:var(--ink)}summary{cursor:pointer;min-height:3
     <input type="range" id="goal" min="4" max="15" value="10" style="width:100%;accent-color:var(--gold)">
   </label>
   <button class="main" id="bStart">Los geht's</button>
+  <p class="msg bad" id="setupMsg" style="margin:0"></p>
 </section>
 
 <!-- DIGITAL: ZUG -->
@@ -205,9 +206,10 @@ const W = window.WORKS;
 const ret = await ZK.handleRedirect().catch(e => { console.warn(e); return null; });
 if (ret && ret !== "index.html") location.replace(ret);
 ZK.applyOverlay(W);
+const playable = () => W.filter(w => w.spotify || w.audio);
 W.forEach(w => w.code = ZK.code(w.id));
 const byCode = Object.fromEntries(W.map(w => [w.code, w]));
-$("nWorks").textContent = W.length;
+$("nWorks").textContent = playable().length;
 
 /* Ansichten */
 const show = id => { document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); };
@@ -352,7 +354,8 @@ $("goal").oninput = e => $("goalV").textContent = e.target.value;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 $("bStart").onclick = () => {
   unlock();
-  const deck = shuffle([...W]);
+  const deck = shuffle(playable());
+  if (deck.length < names.length + 2) { $("setupMsg").textContent = "Noch zu wenige Werke mit Spotify-Track. Erst unter „Werke & Startpunkte“ zuordnen."; return; }
   G = { deck, goal: +$("goal").value, cur: 0, players: names.map(n => ({ name: n, tl: [deck.pop()], jokers: 2 })) };
   nextTurn(false);
 };

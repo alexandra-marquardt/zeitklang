@@ -35,23 +35,27 @@ body{margin:0;font-family:Figtree,system-ui,sans-serif;background:#ece4da;color:
   <p>Jede Karte hat vorne einen QR-Code und hinten Jahr, Komponist und Werk. Drucke beidseitig auf A4 mit <b>Wenden an der langen Kante</b>, am besten auf dickem Papier (ab 200 g/m²). Die Rückseiten sind schon gespiegelt angeordnet.</p>
   <p>Adresse der App, die in den QR-Codes steht:</p>
   <p><input id="base" aria-label="Adresse der App"></p>
+  <p><label><input type="checkbox" id="onlySp" checked> Nur Werke mit Spotify-Track</label></p>
   <p><button id="go">QR-Codes neu erzeugen</button> <button id="pr">Drucken</button> <a class="b" href="./">Zurück zur App</a></p>
   <p id="info"></p>
 </div>
 <div id="pages"></div>
+<script src="config.js"></script>
 <script src="works.js"></script>
+<script src="spotify.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script>
 {
-const W = window.WORKS;
-const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).slice(0, 6); };
-W.forEach(w => w.code = hash(w.id));
+const ALL = ZK.applyOverlay(window.WORKS);
+ALL.forEach(w => w.code = ZK.code(w.id));
+let W = ALL;
 const base = document.getElementById("base");
 base.value = new URL("./", location.href).href;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 function qrSvg(text) { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
 function render() {
   const url = base.value.trim();
+  W = document.getElementById("onlySp").checked ? ALL.filter(w => w.spotify) : ALL;
   const per = 12, out = [];
   for (let i = 0; i < W.length; i += per) {
     const set = W.slice(i, i + per);
@@ -65,6 +69,7 @@ function render() {
   document.getElementById("info").textContent = `${W.length} Karten auf ${Math.ceil(W.length / per) * 2} Seiten.`;
 }
 document.getElementById("go").onclick = render;
+document.getElementById("onlySp").onchange = render;
 document.getElementById("pr").onclick = () => window.print();
 render();
 }
