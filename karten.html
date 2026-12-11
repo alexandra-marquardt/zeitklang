@@ -15,17 +15,21 @@ body{margin:0;font-family:Figtree,system-ui,sans-serif;background:#ece4da;color:
 .ui input{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid #2a071255;width:100%}
 .ui button,.ui a.b{font:inherit;font-weight:700;background:#3d0b1c;color:#f7efe4;border:0;border-radius:12px;min-height:48px;padding:10px 18px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .page{width:210mm;height:297mm;margin:10mm auto;background:#fff;padding:13.5mm 15mm;display:grid;grid-template-columns:repeat(3,60mm);grid-template-rows:repeat(4,67mm);justify-content:center;align-content:center;gap:0;page-break-after:always;break-after:page}
-.c{width:60mm;height:67mm;border:.2mm dashed #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5mm;overflow:hidden}
-.front{background:#3d0b1c;color:#f7efe4;gap:3mm}
-.front .qr{background:#f7efe4;padding:2.5mm;border-radius:3mm;width:40mm;height:40mm}
+.c{width:60mm;height:67mm;border:.2mm dashed #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5mm;overflow:hidden;position:relative}
+.c>*{position:relative}
+.c>svg.bg{position:absolute;inset:0;width:100%;height:100%}
+.front{background:radial-gradient(circle at 50% 44%,#7a2a3a 0,#4a1222 45%,#2a0712 100%);color:#f7efe4;gap:2.6mm;padding-top:6mm}
+.front .qr{background:#f7efe4;padding:2.4mm;border-radius:3.5mm;width:37mm;height:37mm;box-shadow:0 0 0 .7mm var(--ac),0 0 0 1.4mm #2a0712aa}
 .front .qr svg{width:100%;height:100%;display:block}
-.front .brand{font:800 5mm/1 "Bodoni Moda",serif;letter-spacing:.02em}
-.back{background:#f7efe4;gap:1.6mm}
+.front .brand{display:flex;align-items:center;gap:1.6mm;font:800 4.6mm/1 "Bodoni Moda",serif;letter-spacing:.02em}
+.front .brand svg{height:6.4mm;width:auto}
+.back{color:#f7efe4;gap:1.4mm;background:radial-gradient(circle at 50% 45%,#6a2232 0,#4a1222 50%,#2a0712 100%)}
+.back .ep{font-size:2.4mm;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.85}
 .back .comp{font-weight:700;font-size:3.6mm;line-height:1.2}
-.back .year{font:800 16mm/1 "Bodoni Moda",serif;color:#3d0b1c}
+.back .year{font:800 16mm/1 "Bodoni Moda",serif;color:#e2b04a}
 .back .year small{font-size:5mm;display:block;margin-bottom:-1mm}
 .back .title{font-size:3.3mm;line-height:1.25}
-.back .perf{font-size:2.5mm;opacity:.65;line-height:1.2;margin-top:1mm}
+.back .perf{font-size:2.5mm;opacity:.75;line-height:1.2;margin-top:1mm}
 @media print{.ui{display:none}.page{margin:0}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
@@ -53,17 +57,33 @@ const base = document.getElementById("base");
 base.value = new URL("./", location.href).href;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 function qrSvg(text) { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+const ACC = ["#e2b04a"];
+const CLEF = `<svg viewBox="4 4 50 150"><path d="M22 140 C20 152 40 154 39 138 L 30 30 C 28 12 42 8 40 26 C 38 44 14 60 12 84 C 10 108 30 120 46 110 C 60 100 54 76 36 78 C 22 80 22 98 34 102" fill="none" stroke="#e2b04a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="141" r="7" fill="#e2b04a"/></svg>`;
+function hsh(s){let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x;}
+function frontBg(ac, k) {
+  let r = "";
+  for (let i = 0; i < 10; i++) r += `<circle cx="300" cy="290" r="${200 + i * 15}" fill="none" stroke="${i % 3 === 0 ? ac : "#f7efe4"}" stroke-opacity="${i % 3 === 0 ? .55 : .13}" stroke-width="${i % 3 === 0 ? 3 : 2}"/>`;
+  const n = (x, y, c, f) => `<g fill="${c}" opacity=".8" transform="translate(${x} ${y}) scale(${f ? -1 : 1} 1)"><ellipse cx="0" cy="0" rx="11" ry="8" transform="rotate(-22)"/><rect x="8" y="-52" width="3.5" height="52"/><path d="M11.5 -52 C13 -38 30 -36 24 -16 C27 -32 16 -36 11.5 -44Z"/></g>`;
+  const pos = [[60,90],[548,610],[548,92],[56,612]][k % 4];
+  const pos2 = [[548,610],[60,90],[56,612],[548,92]][k % 4];
+  return `<svg class="bg" viewBox="0 0 600 670" preserveAspectRatio="xMidYMid slice">${r}${n(pos[0],pos[1],ac,0)}${n(pos2[0],pos2[1],"#f7efe4",1)}</svg>`;
+}
+function backBg() {
+  let l = ""; for (let i = 0; i < 5; i++) l += `<line x1="0" x2="600" y1="${560 + i * 14}" y2="${560 + i * 14}" stroke="#f7efe4" stroke-opacity=".18" stroke-width="2"/>`;
+  for (let i = 0; i < 5; i++) l += `<line x1="0" x2="600" y1="${50 + i * 14}" y2="${50 + i * 14}" stroke="#f7efe4" stroke-opacity=".18" stroke-width="2"/>`;
+  return `<svg class="bg" viewBox="0 0 600 670" preserveAspectRatio="none"><defs><radialGradient id="bgl" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs><rect width="600" height="670" fill="url(#bgl)"/>${l}</svg>`;
+}
 function render() {
   const url = base.value.trim();
   W = document.getElementById("onlySp").checked ? ALL.filter(w => w.spotify) : ALL;
   const per = 12, out = [];
   for (let i = 0; i < W.length; i += per) {
     const set = W.slice(i, i + per);
-    out.push(`<div class="page">${set.map(w => `<div class="c front"><div class="qr">${qrSvg(url + "#c=" + w.code)}</div><div class="brand">Klassik Hitster</div></div>`).join("")}</div>`);
+    out.push(`<div class="page">${set.map(w => { const h = hsh(w.code), ac = ACC[h % ACC.length]; return `<div class="c front" style="--ac:${ac}">${frontBg(ac, h >>> 3)}<div class="qr">${qrSvg(url + "#c=" + w.code)}</div><div class="brand">${CLEF}Klassik Hitster</div></div>`; }).join("")}</div>`);
     // Rückseite: jede Reihe gespiegelt (Wenden an der langen Kante)
     const backs = [];
     for (let r = 0; r < 4; r++) { const row = []; for (let c = 0; c < 3; c++) row.push(set[r * 3 + c]); row.reverse().forEach(w => backs.push(w)); }
-    out.push(`<div class="page">${backs.map(w => w ? `<div class="c back"><div class="comp">${esc(w.composer)}</div><div class="year">${w.approx ? "<small>um</small>" : ""}${w.year}</div><div class="title">${esc(w.title)}</div>${w.performer ? `<div class="perf">${esc(w.performer)}</div>` : ""}</div>` : `<div class="c" style="border-color:transparent"></div>`).join("")}</div>`);
+    out.push(`<div class="page">${backs.map(w => w ? `<div class="c back" >${backBg()}<div class="comp">${esc(w.composer)}</div><div class="year">${w.approx ? "<small>um</small>" : ""}${w.year}</div><div class="title">${esc(w.title)}</div>${w.performer ? `<div class="perf">${esc(w.performer)}</div>` : ""}</div>` : `<div class="c" style="border-color:transparent"></div>`).join("")}</div>`);
   }
   document.getElementById("pages").innerHTML = out.join("");
   document.getElementById("info").textContent = `${W.length} Karten auf ${Math.ceil(W.length / per) * 2} Seiten.`;
