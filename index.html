@@ -2,12 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Zeitklang</title>
+<title>Klassik Hitster</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Zeitklang">
+<meta name="apple-mobile-web-app-title" content="Klassik Hitster">
 <meta name="theme-color" content="#3d0b1c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -128,7 +128,7 @@ code{overflow-wrap:anywhere;color:var(--ink)}summary{cursor:pointer;min-height:3
 </svg>
   </div>
   <div>
-    <h1>Zeitklang</h1>
+    <h1>Klassik Hitster</h1>
     <p class="mute" style="margin:8px 0 0">Hör zu, rate das Entstehungsjahr und leg das Werk an die richtige Stelle deines Zeitstrahls.</p>
   </div>
   <button class="main" id="bScan">Karte scannen</button>
@@ -345,7 +345,7 @@ async function startScan() {
       cv.width = Math.round(vid.videoWidth * sc); cv.height = Math.round(vid.videoHeight * sc);
       cx.drawImage(vid, 0, 0, cv.width, cv.height);
       const r = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: "dontInvert" });
-      if (r) { const c = codeFrom(r.data); if (c) { stopCam(); if (navigator.vibrate) navigator.vibrate(60); openCard(byCode[c], true); return; } $("scanMsg").textContent = "Diese Karte gehört nicht zu Zeitklang."; }
+      if (r) { const c = codeFrom(r.data); if (c) { stopCam(); if (navigator.vibrate) navigator.vibrate(60); openCard(byCode[c], true); return; } $("scanMsg").textContent = "Diese Karte gehört nicht zu Klassik Hitster."; }
     }
     raf = requestAnimationFrame(tick);
   };

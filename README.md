@@ -1,4 +1,4 @@
-# Zeitklang
+# Klassik Hitster (Repo: zeitklang)
 
 Ein Musik-Zeitstrahl-Spiel für klassische Musik, nur für den privaten Gebrauch.
 Handy-Web-App (auf dem iPhone über Safari „Zum Home-Bildschirm“) plus druckbare Karten mit QR-Codes.
