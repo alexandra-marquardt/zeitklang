@@ -164,11 +164,9 @@ code{overflow-wrap:anywhere;color:var(--ink)}summary{cursor:pointer;min-height:3
   <div class="disc" id="disc"></div>
   <div class="prog"><i id="prog"></i></div>
   <div class="row ctl">
-    <button id="bBack">− 15 s</button>
     <button class="main big" id="bPlay">Abspielen</button>
-    <button id="bFwd">+ 15 s</button>
   </div>
-  <button id="bRestart">Nochmal ab Startpunkt</button>
+  <button id="bRestart">Ausschnitt nochmal hören</button>
   <p class="msg bad small" id="playMsg" style="margin:0"></p>
   <p class="mute small" style="margin:0;text-align:center">Lege die Karte in deinen Zeitstrahl und dreh sie danach um.</p>
   <button class="main" id="bNext">Nächste Karte scannen</button>
@@ -262,7 +260,20 @@ function errText(e) {
   if (e.code === "premium") return "Spotify verweigert das Abspielen. Ist das Konto Premium und im Spotify-Dashboard eingetragen?";
   return "Spotify-Fehler: " + e.message;
 }
+/* Ausschnitt: ab Startpunkt, Länge w.len (Standard 20 s) */
+let clipStart = 0, clipEnd = 20, endTimer = 0, tick = 0;
+const clipLen = w => Math.max(10, Math.min(30, +w.len || 20));
+function showProg(pos) { $("prog").style.width = Math.max(0, Math.min(100, (pos - clipStart) / (clipEnd - clipStart) * 100)) + "%"; }
+function armEnd(pos) {
+  clearTimeout(endTimer); clearInterval(tick);
+  const t0 = Date.now(), p0 = pos;
+  endTimer = setTimeout(clipDone, Math.max(0, clipEnd - pos) * 1000);
+  tick = setInterval(() => showProg(p0 + (Date.now() - t0) / 1000), 200);
+}
+function clipDone() { clearTimeout(endTimer); clearInterval(tick); pauseIt(); spPos = clipEnd; showProg(clipEnd); }
 function load(w) {
+  clearTimeout(endTimer); clearInterval(tick);
+  clipStart = ZK.toSec(w.spotify ? w.start : w.audioStart); clipEnd = clipStart + clipLen(w);
   current = w; spPlaying = false; spPos = ZK.toSec(w.start); spDur = 0; clearInterval(poll); say("");
   if (w.spotify) { mode = "spotify"; au.pause(); if (!ZK.loggedIn()) say(errText({ code: "login" })); }
   else if (w.audio) { mode = "mp3"; au.src = w.audio; au.load(); au.dataset.start = ZK.toSec(w.audioStart); }
@@ -270,15 +281,16 @@ function load(w) {
 }
 au.addEventListener("loadedmetadata", () => { const s = +au.dataset.start || 0; if (s && au.duration > s) au.currentTime = s; });
 async function play(fresh) {
-  if (mode === "mp3") { try { await au.play(); } catch (e) { setPlayLabels(); } return; }
+  if (mode === "mp3") { if (fresh || au.currentTime >= clipEnd - .3) au.currentTime = clipStart; try { await au.play(); } catch (e) { setPlayLabels(); } return; }
   if (mode !== "spotify") return;
   try {
-    if (fresh || !spDur) await ZK.play(current.spotify, ZK.toSec(current.start)); else await ZK.resume();
-    spPlaying = true; spDur = spDur || 1; say(""); startPoll();
+    if (fresh || !spDur || spPos >= clipEnd - .5) { await ZK.play(current.spotify, clipStart); spPos = clipStart; } else await ZK.resume();
+    spPlaying = true; spDur = spDur || 1; say(""); armEnd(spPos); startPoll();
   } catch (e) { spPlaying = false; say(errText(e)); }
   setPlayLabels();
 }
 async function pauseIt() {
+  clearTimeout(endTimer); clearInterval(tick);
   if (mode === "mp3") au.pause();
   else if (mode === "spotify" && spPlaying) { spPlaying = false; await ZK.pause(); }
   setPlayLabels();
@@ -288,7 +300,10 @@ function startPoll() {
   poll = setInterval(async () => {
     if (mode !== "spotify") return clearInterval(poll);
     try { const st = await ZK.state(); if (st && st.item && st.item.id === current.spotify) { spPos = st.progress_ms / 1000; spDur = st.item.duration_ms / 1000; spPlaying = st.is_playing; } } catch (e) {}
-    $("prog").style.width = (spDur > 1 ? spPos / spDur * 100 : 0) + "%"; setPlayLabels();
+    if (spPlaying && spPos >= clipEnd) clipDone();
+    else if (spPlaying) armEnd(spPos);
+    else { clearTimeout(endTimer); clearInterval(tick); showProg(spPos); }
+    setPlayLabels();
   }, 1000);
 }
 function stopAll() { pauseIt(); clearInterval(poll); stopCam(); }
@@ -299,16 +314,11 @@ function setPlayLabels() {
   $("disc").classList.toggle("spin", p); $("disc2").classList.toggle("spin", p);
 }
 ["play","pause","playing","ended"].forEach(e => au.addEventListener(e, setPlayLabels));
-au.addEventListener("timeupdate", () => { if (mode === "mp3") $("prog").style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + "%"; });
+au.addEventListener("timeupdate", () => { if (mode !== "mp3") return; if (au.currentTime >= clipEnd) au.pause(); showProg(au.currentTime); });
 au.addEventListener("error", () => { if (mode === "mp3" && current && !au.src.startsWith("data:")) say("Aufnahme konnte nicht geladen werden. Internet prüfen."); });
 const toggle = () => isPlaying() ? pauseIt() : play(false);
 $("bPlay").onclick = toggle; $("bPlay2").onclick = toggle;
-const jump = d => {
-  if (mode === "mp3") au.currentTime = Math.max(0, Math.min(au.duration || 0, au.currentTime + d));
-  else if (mode === "spotify") { spPos = Math.max(0, spPos + d); ZK.seek(spPos).catch(e => say(errText(e))); }
-};
-$("bBack").onclick = () => jump(-15); $("bFwd").onclick = () => jump(15);
-$("bRestart").onclick = () => { if (mode === "mp3") { au.currentTime = +au.dataset.start || 0; au.play(); } else play(true); };
+$("bRestart").onclick = () => play(true);
 
 /* Spotify-Verbindung */
 function renderSpotify() {

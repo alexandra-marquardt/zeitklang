@@ -58,7 +58,7 @@ input,textarea,select{font:inherit;font-size:16px;padding:10px 12px;border-radiu
       <div class="prog"><i id="prog"></i></div>
       <div class="row" style="flex-wrap:nowrap"><button data-j="-10">−10 s</button><button data-j="-2">−2 s</button><button id="bPP">Pause</button><button data-j="2">+2 s</button><button data-j="10">+10 s</button></div>
       <button class="main" id="bMark">Startpunkt hier</button>
-      <div class="row"><label class="small mute" style="flex:1 1 140px">Startpunkt (m:ss)<input id="start" inputmode="numeric" placeholder="0:00"></label><button id="bTest" style="flex:0 0 auto;align-self:end">Ab Startpunkt testen</button></div>
+      <div class="row"><label class="small mute" style="flex:1 1 120px">Startpunkt (m:ss)<input id="start" inputmode="numeric" placeholder="0:00"></label><label class="small mute" style="flex:0 1 90px">Länge (s)<input id="len" inputmode="numeric" placeholder="20"></label><button id="bTest" style="flex:0 0 auto;align-self:end">Ab Startpunkt testen</button></div>
       <div class="row"><button class="main" id="bSave">Speichern</button><button id="bRemove">Zuordnung löschen</button></div>
       <p class="msg ok" id="saved" style="margin:0"></p>
     </div>
@@ -126,6 +126,7 @@ function open(w) {
   $("eSub").textContent = `${w.approx ? "um " : ""}${w.year}${w.hint && w.hint.note ? " · Markante Stelle: " + w.hint.note : ""}${ZK.overlay()[w.id] && ZK.overlay()[w.id].track ? " · Track: " + ZK.overlay()[w.id].track : ""}`;
   $("q").value = (w.hint && w.hint.q) || `${w.composer} ${w.title.replace(/[–„“"()]/g, " ")}`.replace(/\s+/g, " ").trim();
   $("start").value = w.start != null ? ZK.fmt(ZK.toSec(w.start)) : "";
+  $("len").value = w.len || 20;
   $("results").innerHTML = ""; $("tune").hidden = !pick;
   $("tTrack").textContent = pick ? "Gespeicherter Track" : "";
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -166,20 +167,22 @@ function startPoll() {
 document.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { pos = Math.max(0, pos + +b.dataset.j); $("pos").textContent = ZK.fmt(pos); ZK.seek(pos).catch(e => $("msg").textContent = err(e)); });
 $("bPP").onclick = () => { if (playing) { ZK.pause(); playing = false; } else { ZK.resume().then(() => playing = true).catch(e => $("msg").textContent = err(e)); } };
 $("bMark").onclick = () => { $("start").value = ZK.fmt(pos); $("saved").textContent = `Startpunkt ${ZK.fmt(pos)} gesetzt. Speichern nicht vergessen.`; };
-$("bTest").onclick = () => { if (pick) ZK.play(pick.id, ZK.toSec($("start").value)).then(() => { playing = true; startPoll(); }).catch(e => $("msg").textContent = err(e)); };
+let testStop = 0;
+const lenVal = () => Math.max(10, Math.min(30, parseInt($("len").value) || 20));
+$("bTest").onclick = () => { if (pick) ZK.play(pick.id, ZK.toSec($("start").value)).then(() => { playing = true; startPoll(); clearTimeout(testStop); testStop = setTimeout(() => { ZK.pause(); playing = false; }, lenVal() * 1000); }).catch(e => $("msg").textContent = err(e)); };
 $("bSave").onclick = () => {
   if (!pick) return;
-  const start = ZK.toSec($("start").value);
-  ZK.setOverlay(cur.id, { spotify: pick.id, start }); Object.assign(cur, { spotify: pick.id, start }); ZK.LS.set("zk-excluded", (ZK.LS.get("zk-excluded") || []).filter(x => x !== cur.id));
-  $("saved").textContent = `Gespeichert: ab ${ZK.fmt(start)}.`; renderList(); fillJson();
+  const start = ZK.toSec($("start").value), len = lenVal();
+  ZK.setOverlay(cur.id, { spotify: pick.id, start, len }); Object.assign(cur, { spotify: pick.id, start, len }); ZK.LS.set("zk-excluded", (ZK.LS.get("zk-excluded") || []).filter(x => x !== cur.id));
+  $("saved").textContent = `Gespeichert: ab ${ZK.fmt(start)}, ${len} Sekunden.`; renderList(); fillJson();
 };
 $("bRemove").onclick = () => { ZK.setOverlay(cur.id, null); delete cur.spotify; cur.start = (window.WORKS.find(w => w.id === cur.id) || {}).start; pick = null; $("tune").hidden = true; $("saved").textContent = ""; renderList(); fillJson(); };
 
-function fillJson() { const o = {}; for (const [k, v] of Object.entries(ZK.overlay())) o[k] = { spotify: v.spotify, start: v.start }; o.excluded = ZK.LS.get("zk-excluded") || []; $("json").value = JSON.stringify(o); }
+function fillJson() { const o = {}; for (const [k, v] of Object.entries(ZK.overlay())) o[k] = v.len ? { spotify: v.spotify, start: v.start, len: v.len } : { spotify: v.spotify, start: v.start }; o.excluded = ZK.LS.get("zk-excluded") || []; $("json").value = JSON.stringify(o); }
 $("bCopy").onclick = async () => { try { await navigator.clipboard.writeText($("json").value); $("jsonMsg").textContent = "Kopiert."; } catch (e) { $("json").select(); $("jsonMsg").textContent = "Text ist markiert, bitte manuell kopieren."; } };
 $("bImport").onclick = () => {
   try { const o = JSON.parse($("json").value); let n = 0; if (Array.isArray(o.excluded)) ZK.LS.set("zk-excluded", o.excluded);
-    for (const [id, v] of Object.entries(o)) if (W.find(w => w.id === id) && v && v.spotify) { ZK.setOverlay(id, { spotify: String(v.spotify), start: ZK.toSec(v.start) }); n++; }
+    for (const [id, v] of Object.entries(o)) if (W.find(w => w.id === id) && v && v.spotify) { ZK.setOverlay(id, Object.assign({ spotify: String(v.spotify), start: ZK.toSec(v.start) }, v.len ? { len: +v.len } : {})); n++; }
     ZK.applyOverlay(W); renderList(); $("jsonMsg").textContent = `${n} Zuordnungen übernommen.`; }
   catch (e) { $("jsonMsg").textContent = "Das ist kein gültiger Text aus „Kopieren“."; }
 };

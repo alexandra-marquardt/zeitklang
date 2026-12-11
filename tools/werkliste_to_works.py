@@ -38,11 +38,12 @@ for r in sorted(rows, key=lambda r: int(r["Nr"])):
     a = assign.get(wid)
     if a and "spotify" not in w:
         w["spotify"] = a["spotify"]; w["start"] = int(a.get("start", 0))
+        if a.get("len"): w["len"] = int(a["len"])
     h = hints.get(r["Nr"].strip())
     if h: w["hint"] = h
     out.append(w)
 print("// Automatisch erzeugt aus der Werkliste v2 (tools/werkliste_to_works.py). Nicht von Hand bearbeiten.")
-print("// id = w + Nr der Werkliste (bestimmt den QR-Code). spotify = Track-ID, start = Startsekunde.")
+print("// id = w + Nr der Werkliste (bestimmt den QR-Code). spotify = Track-ID, start = Startsekunde, len = Länge des Ausschnitts in s (Standard 20).")
 print("// hint = Vorschlag der Agenten: q Suchanfrage, must Pflichtwörter, d typische Dauer, s markante Stelle (Sekunden).")
 print("window.WORKS = [")
 print(",\n".join(" " + json.dumps(w, ensure_ascii=False, separators=(",", ":")) for w in out))
