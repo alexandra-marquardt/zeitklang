@@ -18,7 +18,7 @@ body{margin:0;font-family:Figtree,system-ui,sans-serif;background:#ece4da;color:
 .c{width:60mm;height:67mm;border:.2mm dashed #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5mm;overflow:hidden;position:relative}
 .c>*{position:relative}
 .c>svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.front{background:radial-gradient(circle at 50% 44%,#7a2a3a 0,#4a1222 45%,#2a0712 100%);color:#f7efe4;gap:2.6mm;padding-top:6mm}
+.front{background:radial-gradient(circle at 50% 50%,#7a2a3a 0,#4a1222 45%,#2a0712 100%);color:#f7efe4;gap:2.6mm}
 .front .qr{background:#f7efe4;padding:2.4mm;border-radius:3.5mm;width:37mm;height:37mm;box-shadow:0 0 0 .7mm var(--ac),0 0 0 1.4mm #2a0712aa}
 .front .qr svg{width:100%;height:100%;display:block}
 .front .brand{display:flex;align-items:center;gap:1.6mm;font:800 4.6mm/1 "Bodoni Moda",serif;letter-spacing:.02em}
@@ -62,7 +62,7 @@ const CLEF = `<svg viewBox="4 4 50 150"><path d="M22 140 C20 152 40 154 39 138 L
 function hsh(s){let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x;}
 function frontBg(ac, k) {
   let r = "";
-  for (let i = 0; i < 10; i++) r += `<circle cx="300" cy="290" r="${200 + i * 15}" fill="none" stroke="${i % 3 === 0 ? ac : "#f7efe4"}" stroke-opacity="${i % 3 === 0 ? .55 : .13}" stroke-width="${i % 3 === 0 ? 3 : 2}"/>`;
+  for (let i = 0; i < 10; i++) r += `<circle cx="300" cy="335" r="${200 + i * 15}" fill="none" stroke="${i % 3 === 0 ? ac : "#f7efe4"}" stroke-opacity="${i % 3 === 0 ? .55 : .13}" stroke-width="${i % 3 === 0 ? 3 : 2}"/>`;
   const n = (x, y, c, f) => `<g fill="${c}" opacity=".8" transform="translate(${x} ${y}) scale(${f ? -1 : 1} 1)"><ellipse cx="0" cy="0" rx="11" ry="8" transform="rotate(-22)"/><rect x="8" y="-52" width="3.5" height="52"/><path d="M11.5 -52 C13 -38 30 -36 24 -16 C27 -32 16 -36 11.5 -44Z"/></g>`;
   const pos = [[60,90],[548,610],[548,92],[56,612]][k % 4];
   const pos2 = [[548,610],[60,90],[56,612],[548,92]][k % 4];
@@ -79,7 +79,7 @@ function render() {
   const per = 12, out = [];
   for (let i = 0; i < W.length; i += per) {
     const set = W.slice(i, i + per);
-    out.push(`<div class="page">${set.map(w => { const h = hsh(w.code), ac = ACC[h % ACC.length]; return `<div class="c front" style="--ac:${ac}">${frontBg(ac, h >>> 3)}<div class="qr">${qrSvg(url + "#c=" + w.code)}</div><div class="brand">${CLEF}Klassik Hitster</div></div>`; }).join("")}</div>`);
+    out.push(`<div class="page">${set.map(w => { const h = hsh(w.code), ac = ACC[h % ACC.length]; return `<div class="c front" style="--ac:${ac}">${frontBg(ac, h >>> 3)}<div class="qr">${qrSvg(url + "#c=" + w.code)}</div></div>`; }).join("")}</div>`);
     // Rückseite: jede Reihe gespiegelt (Wenden an der langen Kante)
     const backs = [];
     for (let r = 0; r < 4; r++) { const row = []; for (let c = 0; c < 3; c++) row.push(set[r * 3 + c]); row.reverse().forEach(w => backs.push(w)); }
