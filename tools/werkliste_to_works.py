@@ -48,7 +48,7 @@ def main():
         wid, n = base, 2
         while wid in seen: wid, n = f"{base}-{n}", n + 1
         seen.add(wid)
-        w = {"id": wid, "year": int(r["Jahr"]), "composer": comp, "title": f"{werk} – {satz}" if satz else werk}
+        w = {"id": wid, "year": int(r["Jahr"]), "composer": comp, "title": f"{werk} – {satz}" if satz and satz.lower() != "gesamt" else werk}
         if (r.get("Jahr sicher?") or "").strip().lower().startswith("unsicher"): w["approx"] = True
         if r.get("Epoche"): w["epoch"] = r["Epoche"].strip()
         m = re.search(r"(?:track[/:])?([A-Za-z0-9]{22})", (r.get(sp_col) or "")) if sp_col else None
