@@ -63,7 +63,7 @@ function hsh(s){let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x;}
 function frontBg(ac, k) {
   let r = "";
   for (let i = 0; i < 10; i++) r += `<circle cx="300" cy="335" r="${200 + i * 15}" fill="none" stroke="${i % 3 === 0 ? ac : "#f7efe4"}" stroke-opacity="${i % 3 === 0 ? .55 : .13}" stroke-width="${i % 3 === 0 ? 3 : 2}"/>`;
-  const n = (x, y, c, f) => `<g fill="${c}" opacity=".8" transform="translate(${x} ${y}) scale(${f ? -1 : 1} 1)"><ellipse cx="0" cy="0" rx="11" ry="8" transform="rotate(-22)"/><rect x="8" y="-52" width="3.5" height="52"/><path d="M11.5 -52 C13 -38 30 -36 24 -16 C27 -32 16 -36 11.5 -44Z"/></g>`;
+  const n = (x, y, c, down) => `<g fill="${c}" opacity=".8" transform="translate(${x} ${y - (down ? 26 : 0)})"><ellipse cx="0" cy="0" rx="11" ry="8" transform="rotate(-22)"/>${down ? `<rect x="-11.5" y="0" width="3.5" height="52"/><path d="M-8 52 C-6.5 38 10.5 36 4.5 16 C7.5 32 -3.5 36 -8 44Z"/>` : `<rect x="8" y="-52" width="3.5" height="52"/><path d="M11.5 -52 C13 -38 30 -36 24 -16 C27 -32 16 -36 11.5 -44Z"/>`}</g>`;
   const pos = [[60,90],[548,610],[548,92],[56,612]][k % 4];
   const pos2 = [[548,610],[60,90],[56,612],[548,92]][k % 4];
   return `<svg class="bg" viewBox="0 0 600 670" preserveAspectRatio="xMidYMid slice">${r}${n(pos[0],pos[1],ac,0)}${n(pos2[0],pos2[1],"#f7efe4",1)}</svg>`;
