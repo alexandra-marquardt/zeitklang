@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Zeitklang – Werke & Startpunkte</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3d0b1c">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#3d0b1c;--bg2:#57142b;--ink:#f7efe4;--mute:#d9c2b4;--gold:#e2b04a;--ok:#7fd1a6;--bad:#ff8d7a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{max-width:720px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font:800 34px/1.05 "Bodoni Moda",serif;margin:0}
+h2{font:800 24px/1.1 "Bodoni Moda",serif;margin:0}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;min-height:46px;padding:8px 14px;cursor:pointer;background:var(--bg2);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.main{background:var(--gold);color:#2a0712}
+button:focus-visible,input:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4}
+input,textarea,select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:0;background:#ffffff18;color:var(--ink);width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 auto}
+.mute{color:var(--mute)}.small{font-size:14px}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:grid;grid-template-columns:3.2em 1fr auto;gap:2px 10px;align-items:center;text-align:left;background:#ffffff0d;border-radius:12px;padding:10px 12px;min-height:56px;font-weight:400}
+.item .y{font:800 18px/1 "Bodoni Moda",serif}
+.item b{font-weight:700;display:block}.item span{font-size:14px;color:var(--mute)}
+.tag{font-size:13px;font-weight:700;padding:3px 8px;border-radius:99px;background:#ffffff18;white-space:nowrap}
+.tag.ok{background:var(--ok);color:#10301f}
+.panel{background:#ffffff10;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.res{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;background:#0002;border-radius:10px;padding:8px 10px}
+.res.sel{outline:3px solid var(--gold)}
+.res b{display:block;font-size:15px;line-height:1.25}.res span{font-size:13px;color:var(--mute)}
+.res button{min-height:44px;font-size:14px;padding:6px 10px}
+.pos{font:800 40px/1 "Bodoni Moda",serif;text-align:center}
+.prog{height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--gold)}
+.msg{font-weight:700}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.sticky{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+</style>
+</head>
+<body>
+<main>
+  <div class="row" style="justify-content:space-between"><a class="btn" href="./" style="flex:0 0 auto">Zur App</a><span class="small mute" id="count" style="flex:0 1 auto;text-align:right"></span></div>
+  <h1>Werke &amp; Startpunkte</h1>
+  <p class="mute" style="margin:0">Für die Spielleitung, denn hier stehen die Lösungen. Wähle ein Werk, suche den passenden Spotify-Track und tippe an der markanten Stelle auf „Startpunkt hier“. Das wird auf diesem Gerät gespeichert.</p>
+  <div class="row" id="loginRow"><button class="main" id="bLogin">Mit Spotify verbinden</button></div>
+  <p class="msg bad" id="msg" style="margin:0"></p>
+
+  <div class="panel" id="edit" hidden>
+    <div class="row" style="justify-content:space-between"><h2 id="eTitle"></h2><button id="bClose" style="flex:0 0 auto">Schließen</button></div>
+    <div class="mute small" id="eSub"></div>
+    <div class="row"><input id="q" aria-label="Spotify-Suche"><button id="bSearch" style="flex:0 0 auto">Suchen</button></div>
+    <div class="list" id="results"></div>
+    <div id="tune" hidden class="panel" style="background:#0002">
+      <div class="small mute" id="tTrack"></div>
+      <div class="pos" id="pos">0:00</div>
+      <div class="prog"><i id="prog"></i></div>
+      <div class="row" style="flex-wrap:nowrap"><button data-j="-10">−10 s</button><button data-j="-2">−2 s</button><button id="bPP">Pause</button><button data-j="2">+2 s</button><button data-j="10">+10 s</button></div>
+      <button class="main" id="bMark">Startpunkt hier</button>
+      <div class="row"><label class="small mute" style="flex:1 1 140px">Startpunkt (m:ss)<input id="start" inputmode="numeric" placeholder="0:00"></label><button id="bTest" style="flex:0 0 auto;align-self:end">Ab Startpunkt testen</button></div>
+      <div class="row"><button class="main" id="bSave">Speichern</button><button id="bRemove">Zuordnung löschen</button></div>
+      <p class="msg ok" id="saved" style="margin:0"></p>
+    </div>
+  </div>
+
+  <div class="sticky row"><input id="filter" placeholder="Werkliste filtern" aria-label="Werkliste filtern"><select id="show" aria-label="Anzeigen" style="flex:0 0 11em"><option value="all">Alle</option><option value="open">Ohne Spotify</option><option value="done">Mit Spotify</option></select></div>
+  <div class="list" id="list"></div>
+
+  <details class="panel">
+    <summary class="msg">Sichern und übertragen</summary>
+    <p class="small mute" style="margin:0">Die Zuordnungen liegen nur auf diesem Gerät. Kopiere sie hier heraus, um sie zu sichern, auf ein anderes Handy zu übertragen oder fest in die App einbauen zu lassen.</p>
+    <textarea id="json" rows="6" spellcheck="false"></textarea>
+    <div class="row"><button id="bCopy">Kopieren</button><button id="bImport">Eingefügten Text übernehmen</button></div>
+    <p class="small" id="jsonMsg" style="margin:0"></p>
+  </details>
+</main>
+<script src="config.js"></script>
+<script src="works.js"></script>
+<script src="spotify.js"></script>
+<script type="module">
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+await ZK.handleRedirect().catch(e => { $("msg").textContent = "Anmeldung fehlgeschlagen: " + e.message; });
+const W = ZK.applyOverlay(window.WORKS);
+let cur = null, pick = null, poll = 0, pos = 0, dur = 0, playing = false;
+
+function err(e) {
+  if (e.code === "login") return "Bitte zuerst mit Spotify verbinden.";
+  if (e.code === "nodevice") return "Kein aktives Spotify-Gerät. Spotify-App öffnen, kurz etwas abspielen, dann erneut versuchen.";
+  if (e.code === "premium") return "Spotify verweigert das Abspielen (Premium nötig, Konto im Dashboard eintragen).";
+  return "Spotify-Fehler: " + e.message;
+}
+function renderLogin() {
+  $("loginRow").hidden = ZK.loggedIn();
+  $("count").textContent = `${W.filter(w => w.spotify).length} von ${W.length} mit Spotify`;
+}
+$("bLogin").onclick = async () => {
+  if (!ZK.clientId()) { $("msg").textContent = "Zuerst in der App unter Einstellungen die Spotify Client ID eintragen."; return; }
+  try { await ZK.login("pflege.html"); } catch (e) { $("msg").textContent = e.message; }
+};
+
+function renderList() {
+  const norm = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const f = norm($("filter").value.trim()), show = $("show").value;
+  const rows = W.filter(w => (show === "all" || (show === "done") === !!w.spotify) && (!f || norm(`${w.composer} ${w.title} ${w.year}`).includes(f)));
+  $("list").innerHTML = rows.map(w => `<button class="item" data-id="${esc(w.id)}"><span class="y">${esc(w.year)}</span><span><b>${esc(w.composer)}</b>${esc(w.title)}</span><span class="tag ${w.spotify ? "ok" : ""}">${w.spotify ? "ab " + esc(ZK.fmt(ZK.toSec(w.start))) : "offen"}</span></button>`).join("");
+  $("list").querySelectorAll(".item").forEach(b => b.onclick = () => open(W.find(w => w.id === b.dataset.id)));
+  renderLogin();
+}
+$("filter").oninput = renderList; $("show").onchange = renderList;
+
+function open(w) {
+  cur = w; pick = w.spotify ? { id: w.spotify } : null;
+  $("edit").hidden = false; $("saved").textContent = ""; $("msg").textContent = "";
+  $("eTitle").textContent = `${w.composer.split(" ").pop()}: ${w.title}`;
+  $("eSub").textContent = `${w.approx ? "um " : ""}${w.year}${w.performer ? " · bisher: " + w.performer : ""}`;
+  $("q").value = `${w.composer} ${w.title.replace(/[–„“"()]/g, " ")}`.replace(/\bgesamt\b/gi, " ").replace(/\s+/g, " ").trim();
+  $("start").value = w.start != null ? ZK.fmt(ZK.toSec(w.start)) : "";
+  $("results").innerHTML = ""; $("tune").hidden = !pick;
+  $("tTrack").textContent = pick ? "Gespeicherter Track" : "";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (!pick && ZK.loggedIn()) doSearch();
+}
+$("bClose").onclick = () => { $("edit").hidden = true; ZK.pause(); clearInterval(poll); };
+
+async function doSearch() {
+  $("results").innerHTML = '<p class="mute small">Suche …</p>';
+  try {
+    const j = await ZK.search($("q").value);
+    const items = (j.tracks && j.tracks.items) || [];
+    $("results").innerHTML = items.length ? items.map((t, i) => `<div class="res" data-i="${i}"><div><b>${esc(t.name)}</b><span>${esc(t.artists.map(a => a.name).join(", "))} · ${esc(t.album.name)} · ${ZK.fmt(t.duration_ms / 1000)}</span></div><button data-a="play">Anhören</button><button data-a="pick" class="main">Wählen</button></div>`).join("") : '<p class="mute small">Nichts gefunden. Suchbegriff ändern.</p>';
+    $("results").querySelectorAll(".res").forEach(r => {
+      const t = items[+r.dataset.i];
+      r.querySelector('[data-a="play"]').onclick = () => listen(t, 0);
+      r.querySelector('[data-a="pick"]').onclick = () => { $("results").querySelectorAll(".res").forEach(x => x.classList.remove("sel")); r.classList.add("sel"); listen(t, ZK.toSec($("start").value)); };
+    });
+  } catch (e) { $("results").innerHTML = ""; $("msg").textContent = err(e); }
+}
+$("bSearch").onclick = doSearch; $("q").onkeydown = e => { if (e.key === "Enter") doSearch(); };
+
+async function listen(t, at) {
+  pick = { id: t.id }; $("tune").hidden = false;
+  $("tTrack").textContent = `${t.name} · ${t.artists.map(a => a.name).join(", ")}`;
+  try { await ZK.play(t.id, at); playing = true; $("msg").textContent = ""; startPoll(); } catch (e) { $("msg").textContent = err(e); }
+}
+function startPoll() {
+  clearInterval(poll);
+  poll = setInterval(async () => {
+    try {
+      const st = await ZK.state();
+      if (st && st.item) { pos = st.progress_ms / 1000; dur = st.item.duration_ms / 1000; playing = st.is_playing; }
+      $("pos").textContent = ZK.fmt(pos); $("prog").style.width = (dur ? pos / dur * 100 : 0) + "%"; $("bPP").textContent = playing ? "Pause" : "Weiter";
+    } catch (e) {}
+  }, 700);
+}
+document.querySelectorAll("[data-j]").forEach(b => b.onclick = () => { pos = Math.max(0, pos + +b.dataset.j); $("pos").textContent = ZK.fmt(pos); ZK.seek(pos).catch(e => $("msg").textContent = err(e)); });
+$("bPP").onclick = () => { if (playing) { ZK.pause(); playing = false; } else { ZK.resume().then(() => playing = true).catch(e => $("msg").textContent = err(e)); } };
+$("bMark").onclick = () => { $("start").value = ZK.fmt(pos); $("saved").textContent = `Startpunkt ${ZK.fmt(pos)} gesetzt. Speichern nicht vergessen.`; };
+$("bTest").onclick = () => { if (pick) ZK.play(pick.id, ZK.toSec($("start").value)).then(() => { playing = true; startPoll(); }).catch(e => $("msg").textContent = err(e)); };
+$("bSave").onclick = () => {
+  if (!pick) return;
+  const start = ZK.toSec($("start").value);
+  ZK.setOverlay(cur.id, { spotify: pick.id, start }); Object.assign(cur, { spotify: pick.id, start });
+  $("saved").textContent = `Gespeichert: ab ${ZK.fmt(start)}.`; renderList(); fillJson();
+};
+$("bRemove").onclick = () => { ZK.setOverlay(cur.id, null); delete cur.spotify; cur.start = (window.WORKS.find(w => w.id === cur.id) || {}).start; pick = null; $("tune").hidden = true; $("saved").textContent = ""; renderList(); fillJson(); };
+
+function fillJson() { $("json").value = JSON.stringify(ZK.overlay(), null, 1); }
+$("bCopy").onclick = async () => { try { await navigator.clipboard.writeText($("json").value); $("jsonMsg").textContent = "Kopiert."; } catch (e) { $("json").select(); $("jsonMsg").textContent = "Text ist markiert, bitte manuell kopieren."; } };
+$("bImport").onclick = () => {
+  try { const o = JSON.parse($("json").value); let n = 0; for (const [id, v] of Object.entries(o)) if (W.find(w => w.id === id) && v.spotify) { ZK.setOverlay(id, { spotify: String(v.spotify), start: ZK.toSec(v.start) }); n++; }
+    ZK.applyOverlay(W); renderList(); $("jsonMsg").textContent = `${n} Zuordnungen übernommen.`; }
+  catch (e) { $("jsonMsg").textContent = "Das ist kein gültiger Text aus „Kopieren“."; }
+};
+fillJson(); renderList();
+}
+</script>
+</body>
+</html>

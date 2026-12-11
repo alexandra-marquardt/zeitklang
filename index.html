@@ -69,6 +69,9 @@ button:disabled{opacity:.4}
 .score{display:flex;gap:8px;flex-wrap:wrap}.score span{background:#ffffff14;padding:4px 10px;border-radius:99px;font-size:14px}
 .score span.cur{background:var(--gold);color:#2a0712;font-weight:700}
 .rules p,.rules li{color:var(--mute)}.rules b{color:var(--ink)}
+.spbox{background:#ffffff0d;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.spbox input{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:0;background:#ffffff18;color:var(--ink);width:100%;margin-top:4px}
+code{overflow-wrap:anywhere;color:var(--ink)}summary{cursor:pointer;min-height:32px}
 .msg{font-weight:700;font-size:20px;text-align:center}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 </style>
@@ -107,7 +110,15 @@ button:disabled{opacity:.4}
     <a class="btn" href="karten.html">Karten drucken</a>
   </div>
   <button class="ghost" id="bRules">Spielregeln</button>
-  <p class="mute small" style="margin:0">Prototyp · Aufnahmen über Wikimedia Commons · <span id="nWorks"></span> Werke</p>
+  <div class="spbox">
+    <p class="small" id="spStatus" style="margin:0"></p>
+    <div class="row"><button id="bSpotify">Mit Spotify verbinden</button><a class="btn" href="pflege.html">Werke &amp; Startpunkte</a></div>
+    <details id="setDetails"><summary class="small mute">Einstellungen</summary>
+      <label class="small mute">Spotify Client ID <input id="clientId" autocomplete="off" spellcheck="false"></label>
+      <p class="small mute" style="margin:6px 0 0">Redirect URI im Spotify-Dashboard: <code id="redirectShow"></code></p>
+    </details>
+  </div>
+  <p class="mute small" style="margin:0">Prototyp · <span id="nWorks"></span> Werke</p>
 </section>
 
 <!-- SCANNER -->
@@ -130,6 +141,8 @@ button:disabled{opacity:.4}
     <button class="main big" id="bPlay">Abspielen</button>
     <button id="bFwd">+ 15 s</button>
   </div>
+  <button id="bRestart">Nochmal ab Startpunkt</button>
+  <p class="msg bad small" id="playMsg" style="margin:0"></p>
   <p class="mute small" style="margin:0;text-align:center">Lege die Karte in deinen Zeitstrahl und dreh sie danach um.</p>
   <button class="main" id="bNext">Nächste Karte scannen</button>
   <button class="ghost" id="bReveal">Lösung im Handy zeigen</button>
@@ -158,7 +171,7 @@ button:disabled{opacity:.4}
     <button class="main" id="bPlay2">Abspielen</button>
     <button id="bJoker">Joker: überspringen</button>
   </div>
-  <div class="msg" id="turnMsg">Wohin gehört dieses Werk? Tippe auf eine Lücke.</div>
+  <div class="msg" id="turnMsg" data-def="Wohin gehört dieses Werk? Tippe auf eine Lücke.">Wohin gehört dieses Werk? Tippe auf eine Lücke.</div>
   <div class="tl" id="tl"></div>
   <div id="after" hidden class="tl"></div>
 </section>
@@ -181,14 +194,18 @@ button:disabled{opacity:.4}
 
 <audio id="au" preload="none" playsinline></audio>
 <canvas id="cv" hidden></canvas>
+<script src="config.js"></script>
 <script src="works.js"></script>
+<script src="spotify.js"></script>
 <script src="vendor/jsQR.js"></script>
-<script>
+<script type="module">
 {
 const $ = id => document.getElementById(id);
 const W = window.WORKS;
-const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).slice(0, 6); };
-W.forEach(w => w.code = hash(w.id));
+const ret = await ZK.handleRedirect().catch(e => { console.warn(e); return null; });
+if (ret && ret !== "index.html") location.replace(ret);
+ZK.applyOverlay(W);
+W.forEach(w => w.code = ZK.code(w.id));
 const byCode = Object.fromEntries(W.map(w => [w.code, w]));
 $("nWorks").textContent = W.length;
 
@@ -198,7 +215,7 @@ const show = id => { document.querySelectorAll("section").forEach(s => s.classLi
 $("bHome3").onclick = () => { stopAll(); show("home"); };
 $("bRules").onclick = () => show("rules");
 
-/* Audio (iOS: erst nach einer Berührung freischalten) */
+/* Abspielen: Spotify (wenn Track hinterlegt), sonst MP3 */
 const au = $("au");
 let unlocked = false;
 function silentWav() {
@@ -208,31 +225,85 @@ function silentWav() {
   return "data:audio/wav;base64," + btoa(String.fromCharCode(...b));
 }
 function unlock() { if (unlocked) return; unlocked = true; au.src = silentWav(); au.play().catch(() => { unlocked = false; }); }
-let current = null;
-function load(w) { current = w; au.src = w.audio; au.load(); au.dataset.start = w.start || 0; }
+let current = null, mode = "mp3", spPlaying = false, spPos = 0, spDur = 0, poll = 0;
+const say = t => { $("turnMsg").textContent = t || $("turnMsg").dataset.def || ""; $("playMsg").textContent = t; };
+function errText(e) {
+  if (e.code === "login") return "Bitte zuerst auf der Startseite mit Spotify verbinden.";
+  if (e.code === "nodevice") return "Spotify-App öffnen, kurz irgendetwas abspielen und pausieren, dann zurückkommen und erneut auf Abspielen tippen.";
+  if (e.code === "premium") return "Spotify verweigert das Abspielen. Ist das Konto Premium und im Spotify-Dashboard eingetragen?";
+  return "Spotify-Fehler: " + e.message;
+}
+function load(w) {
+  current = w; spPlaying = false; spPos = ZK.toSec(w.start); spDur = 0; clearInterval(poll); say("");
+  if (w.spotify) { mode = "spotify"; au.pause(); if (!ZK.loggedIn()) say(errText({ code: "login" })); }
+  else if (w.audio) { mode = "mp3"; au.src = w.audio; au.load(); au.dataset.start = ZK.toSec(w.audioStart); }
+  else { mode = "none"; say("Für dieses Werk ist noch keine Aufnahme hinterlegt."); }
+}
 au.addEventListener("loadedmetadata", () => { const s = +au.dataset.start || 0; if (s && au.duration > s) au.currentTime = s; });
-async function play() { try { await au.play(); } catch (e) { setPlayLabels(); } }
-function stopAll() { au.pause(); stopCam(); }
+async function play(fresh) {
+  if (mode === "mp3") { try { await au.play(); } catch (e) { setPlayLabels(); } return; }
+  if (mode !== "spotify") return;
+  try {
+    if (fresh || !spDur) await ZK.play(current.spotify, ZK.toSec(current.start)); else await ZK.resume();
+    spPlaying = true; spDur = spDur || 1; say(""); startPoll();
+  } catch (e) { spPlaying = false; say(errText(e)); }
+  setPlayLabels();
+}
+async function pauseIt() {
+  if (mode === "mp3") au.pause();
+  else if (mode === "spotify" && spPlaying) { spPlaying = false; await ZK.pause(); }
+  setPlayLabels();
+}
+function startPoll() {
+  clearInterval(poll);
+  poll = setInterval(async () => {
+    if (mode !== "spotify") return clearInterval(poll);
+    try { const st = await ZK.state(); if (st && st.item && st.item.id === current.spotify) { spPos = st.progress_ms / 1000; spDur = st.item.duration_ms / 1000; spPlaying = st.is_playing; } } catch (e) {}
+    $("prog").style.width = (spDur > 1 ? spPos / spDur * 100 : 0) + "%"; setPlayLabels();
+  }, 1000);
+}
+function stopAll() { pauseIt(); clearInterval(poll); stopCam(); }
+const isPlaying = () => mode === "spotify" ? spPlaying : (!au.paused && !!current && !au.src.startsWith("data:"));
 function setPlayLabels() {
-  const p = !au.paused && current && !au.src.startsWith("data:");
+  const p = isPlaying();
   $("bPlay").textContent = $("bPlay2").textContent = p ? "Pause" : "Abspielen";
   $("disc").classList.toggle("spin", p); $("disc2").classList.toggle("spin", p);
 }
 ["play","pause","playing","ended"].forEach(e => au.addEventListener(e, setPlayLabels));
-au.addEventListener("timeupdate", () => { $("prog").style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + "%"; });
-au.addEventListener("error", () => { if (current && !au.src.startsWith("data:")) $("turnMsg").textContent = $("scanMsg").textContent = "Aufnahme konnte nicht geladen werden. Internet prüfen."; });
-const toggle = () => au.paused ? play() : au.pause();
+au.addEventListener("timeupdate", () => { if (mode === "mp3") $("prog").style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + "%"; });
+au.addEventListener("error", () => { if (mode === "mp3" && current && !au.src.startsWith("data:")) say("Aufnahme konnte nicht geladen werden. Internet prüfen."); });
+const toggle = () => isPlaying() ? pauseIt() : play(false);
 $("bPlay").onclick = toggle; $("bPlay2").onclick = toggle;
-$("bBack").onclick = () => au.currentTime = Math.max(0, au.currentTime - 15);
-$("bFwd").onclick = () => au.currentTime = Math.min(au.duration || 0, au.currentTime + 15);
+const jump = d => {
+  if (mode === "mp3") au.currentTime = Math.max(0, Math.min(au.duration || 0, au.currentTime + d));
+  else if (mode === "spotify") { spPos = Math.max(0, spPos + d); ZK.seek(spPos).catch(e => say(errText(e))); }
+};
+$("bBack").onclick = () => jump(-15); $("bFwd").onclick = () => jump(15);
+$("bRestart").onclick = () => { if (mode === "mp3") { au.currentTime = +au.dataset.start || 0; au.play(); } else play(true); };
 
-/* Scanner */
+/* Spotify-Verbindung */
+function renderSpotify() {
+  const on = ZK.loggedIn(), n = W.filter(w => w.spotify).length;
+  $("spStatus").textContent = `${on ? "Spotify verbunden" : "Spotify nicht verbunden"} · ${n} von ${W.length} Werken haben einen Spotify-Track`;
+  $("bSpotify").textContent = on ? "Spotify trennen" : "Mit Spotify verbinden";
+  $("clientId").value = ZK.clientId();
+}
+$("bSpotify").onclick = async () => {
+  if (ZK.loggedIn()) { ZK.logout(); renderSpotify(); return; }
+  if (!ZK.clientId()) { $("setDetails").open = true; $("clientId").focus(); $("spStatus").textContent = "Zuerst die Spotify Client ID eintragen."; return; }
+  try { await ZK.login("index.html"); } catch (e) { $("spStatus").textContent = "Anmeldung nicht möglich: " + e.message; }
+};
+$("clientId").onchange = e => { ZK.LS.set("zk-client-id", e.target.value.trim()); renderSpotify(); };
+$("redirectShow").textContent = ZK.redirectUri();
+renderSpotify();
+
+/* Scanner-JS */
 let stream = null, raf = 0;
 const vid = $("vid"), cv = $("cv"), cx = cv.getContext("2d", { willReadFrequently: true });
 function stopCam() { cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
 function codeFrom(text) { const m = String(text).match(/(?:[#?&]c=)?([a-z0-9]{2,8})\s*$/i); return m && byCode[m[1].toLowerCase()] ? m[1].toLowerCase() : null; }
 async function startScan() {
-  unlock(); au.pause();
+  unlock(); if (current) pauseIt();
   show("scan"); $("scanMsg").textContent = "QR-Code der Karte in den Rahmen halten";
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
@@ -254,7 +325,7 @@ async function startScan() {
 function openCard(w, autoplay) {
   $("revealBox").hidden = true; $("bReveal").hidden = false; $("prog").style.width = "0";
   load(w); show("player"); setPlayLabels();
-  if (autoplay) play();
+  if (autoplay) play(true);
 }
 $("bScan").onclick = startScan; $("bNext").onclick = startScan;
 $("bScanCancel").onclick = () => { stopCam(); show("home"); };
@@ -305,7 +376,7 @@ function nextTurn(advance = true) {
   $("turnMsg").textContent = "Wohin gehört dieses Werk? Tippe auf eine Lücke.";
   $("turnMsg").className = "msg"; $("after").hidden = true;
   $("bJoker").textContent = `Joker: überspringen (${P().jokers})`; $("bJoker").disabled = P().jokers < 1;
-  renderScore(); renderTL(); load(G.card); show("turn"); setPlayLabels(); play();
+  renderScore(); renderTL(); load(G.card); show("turn"); setPlayLabels(); play(true);
 }
 function renderTL(placedAt = -1, ok = null) {
   const tl = $("tl"); tl.innerHTML = ""; const list = P().tl;
@@ -330,13 +401,13 @@ function place(i) {
   jb.onclick = () => { P().jokers = Math.min(5, P().jokers + 1); jb.disabled = true; jb.textContent = `Joker gutgeschrieben (${P().jokers})`; };
   const nb = document.createElement("button"); nb.className = "main";
   if (l.length >= G.goal) { nb.textContent = `${P().name} gewinnt!`; nb.onclick = () => endGame(`${P().name} hat ${G.goal} Werke im Zeitstrahl.`); }
-  else { nb.textContent = "Weitergeben"; nb.onclick = () => { au.pause(); nextTurn(); }; }
+  else { nb.textContent = "Weitergeben"; nb.onclick = () => { pauseIt(); nextTurn(); }; }
   a.append(jb, nb);
   a.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 $("bJoker").onclick = () => { if (P().jokers < 1 || G.done) return; P().jokers--; nextTurn(false); };
 function endGame(text) {
-  au.pause(); $("turnName").textContent = "Spielende"; $("turnMsg").className = "msg ok"; $("turnMsg").textContent = text;
+  pauseIt(); $("turnName").textContent = "Spielende"; $("turnMsg").className = "msg ok"; $("turnMsg").textContent = text;
   $("tl").innerHTML = ""; const a = $("after"); a.innerHTML = ""; a.hidden = false;
   const b = document.createElement("button"); b.className = "main"; b.textContent = "Neues Spiel"; b.onclick = () => show("setup"); a.append(b);
 }
