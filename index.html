@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Zeitklang</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zeitklang">
+<meta name="theme-color" content="#3d0b1c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,600;6..96,800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#3d0b1c;--bg2:#57142b;--ink:#f7efe4;--mute:#d9c2b4;--gold:#e2b04a;--ok:#7fd1a6;--bad:#ff8d7a;--card:#f7efe4;--cardink:#2a0712;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,.serif{font-family:"Bodoni Moda",Didot,"Times New Roman",serif;font-weight:800;line-height:1.05;margin:0}
+h1{font-size:clamp(44px,13vw,64px)}
+h2{font-size:32px;margin-bottom:12px}
+section{display:none;min-height:100%;padding:20px 18px 28px;max-width:560px;margin:0 auto;flex-direction:column;gap:16px}
+section.on{display:flex}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:14px;min-height:52px;padding:12px 18px;cursor:pointer;
+ background:var(--bg2);color:var(--ink);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+button.main,.btn.main{background:var(--gold);color:#2a0712;font-size:19px;min-height:64px}
+button.ghost{background:transparent;border:2px solid #ffffff33}
+button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.ctl{flex-wrap:nowrap}.ctl>*{flex:1 1 0;padding-inline:8px}.ctl .main{flex:1.6 1 0}
+.mute{color:var(--mute)}.small{font-size:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top button{min-height:44px;padding:8px 14px;font-size:15px}
+/* Startbild */
+.hero{background:var(--bg2);border-radius:22px;padding:18px 12px 8px;overflow:hidden}
+.hero svg{width:100%;height:auto;display:block}
+/* Scanner */
+#scan{padding:0;max-width:none;background:#000;position:relative}
+#scan video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#scan .frame{position:fixed;left:50%;top:45%;width:min(68vw,320px);aspect-ratio:1;transform:translate(-50%,-50%);border:4px solid var(--gold);border-radius:24px;box-shadow:0 0 0 100vmax #0008}
+#scan .bar{position:fixed;left:0;right:0;bottom:0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;text-align:center}
+/* Player */
+.disc{width:min(70vw,300px);aspect-ratio:1;margin:12px auto 4px;border-radius:50%;
+ background:radial-gradient(circle,var(--gold) 0 13%,#2a0712 13.5% 15%,#1b0409 15.5% 100%);position:relative;box-shadow:0 20px 50px #0007}
+.disc::before{content:"";position:absolute;inset:6%;border-radius:50%;background:repeating-radial-gradient(circle,#ffffff10 0 1px,transparent 1px 5px)}
+.disc.spin{animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.disc.spin{animation:none}}
+.prog{height:8px;border-radius:4px;background:#ffffff22;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--gold)}
+.big{font-size:22px}
+.reveal{background:var(--card);color:var(--cardink);border-radius:18px;padding:18px;text-align:center}
+.reveal .y{font:800 64px/1 "Bodoni Moda",serif}
+/* Zeitstrahl */
+.tl{display:flex;flex-direction:column;gap:6px}
+.tcard{background:var(--card);color:var(--cardink);border-radius:14px;padding:10px 14px;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center}
+.tcard .y{font:800 30px/1 "Bodoni Moda",serif;grid-row:span 2}
+.tcard b{font-size:15px;line-height:1.25}.tcard span{font-size:14px;opacity:.75;line-height:1.25}
+.tcard.new{outline:4px solid var(--gold)}
+.tcard.wrong{background:var(--bad)}
+.gap{min-height:44px;border:2px dashed #ffffff55;background:transparent;border-radius:12px;font-size:15px;color:var(--mute)}
+.gap:hover{border-color:var(--gold);color:var(--gold)}
+.players{display:flex;flex-direction:column;gap:8px}
+.players input{font:inherit;font-size:16px;padding:12px;border-radius:12px;border:0;background:#ffffff18;color:var(--ink);width:100%}
+.score{display:flex;gap:8px;flex-wrap:wrap}.score span{background:#ffffff14;padding:4px 10px;border-radius:99px;font-size:14px}
+.score span.cur{background:var(--gold);color:#2a0712;font-weight:700}
+.rules p,.rules li{color:var(--mute)}.rules b{color:var(--ink)}
+.msg{font-weight:700;font-size:20px;text-align:center}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+
+<!-- START -->
+<section id="home" class="on">
+  <div class="hero" aria-hidden="true">
+    <svg viewBox="0 0 360 170" font-family="Bodoni Moda, serif">
+      <g stroke="#f7efe4" stroke-opacity=".35" stroke-width="1.4">
+        <line x1="0" y1="60" x2="360" y2="60"/><line x1="0" y1="72" x2="360" y2="72"/><line x1="0" y1="84" x2="360" y2="84"/><line x1="0" y1="96" x2="360" y2="96"/><line x1="0" y1="108" x2="360" y2="108"/>
+      </g>
+      <g fill="#e2b04a">
+        <ellipse cx="38" cy="102" rx="8" ry="6" transform="rotate(-20 38 102)"/><rect x="44" y="58" width="2.4" height="44"/>
+        <ellipse cx="108" cy="90" rx="8" ry="6" transform="rotate(-20 108 90)"/><rect x="114" y="46" width="2.4" height="44"/>
+        <ellipse cx="178" cy="78" rx="8" ry="6" transform="rotate(-20 178 78)"/><rect x="184" y="34" width="2.4" height="44"/>
+        <ellipse cx="248" cy="84" rx="8" ry="6" transform="rotate(-20 248 84)"/><rect x="254" y="40" width="2.4" height="44"/>
+        <ellipse cx="318" cy="66" rx="8" ry="6" transform="rotate(-20 318 66)"/><rect x="324" y="22" width="2.4" height="44"/>
+      </g>
+      <g fill="#f7efe4" font-size="17" font-weight="800" text-anchor="middle">
+        <text x="40" y="140">1607</text><text x="110" y="140">1741</text><text x="180" y="140">1808</text><text x="250" y="140">1876</text><text x="320" y="140">1928</text>
+      </g>
+      <g fill="#d9c2b4" font-size="10" text-anchor="middle" font-family="Figtree, sans-serif">
+        <text x="40" y="156">Monteverdi</text><text x="110" y="156">Händel</text><text x="180" y="156">Beethoven</text><text x="250" y="156">Tschaikowsky</text><text x="320" y="156">Ravel</text>
+      </g>
+    </svg>
+  </div>
+  <div>
+    <h1>Zeitklang</h1>
+    <p class="mute" style="margin:8px 0 0">Hör zu, rate das Entstehungsjahr und leg das Werk an die richtige Stelle deines Zeitstrahls.</p>
+  </div>
+  <button class="main" id="bScan">Karte scannen</button>
+  <div class="row">
+    <button id="bDigital">Ohne Karten spielen</button>
+    <a class="btn" href="karten.html">Karten drucken</a>
+  </div>
+  <button class="ghost" id="bRules">Spielregeln</button>
+  <p class="mute small" style="margin:0">Prototyp · Aufnahmen über Wikimedia Commons · <span id="nWorks"></span> Werke</p>
+</section>
+
+<!-- SCANNER -->
+<section id="scan">
+  <video id="vid" playsinline muted></video>
+  <div class="frame"></div>
+  <div class="bar">
+    <div id="scanMsg">QR-Code der Karte in den Rahmen halten</div>
+    <button id="bScanCancel">Abbrechen</button>
+  </div>
+</section>
+
+<!-- PLAYER (Karten-Modus) -->
+<section id="player">
+  <div class="top"><button class="ghost" id="bHome1">Start</button><span class="mute small">Wann wurde das komponiert?</span></div>
+  <div class="disc" id="disc"></div>
+  <div class="prog"><i id="prog"></i></div>
+  <div class="row ctl">
+    <button id="bBack">− 15 s</button>
+    <button class="main big" id="bPlay">Abspielen</button>
+    <button id="bFwd">+ 15 s</button>
+  </div>
+  <p class="mute small" style="margin:0;text-align:center">Lege die Karte in deinen Zeitstrahl und dreh sie danach um.</p>
+  <button class="main" id="bNext">Nächste Karte scannen</button>
+  <button class="ghost" id="bReveal">Lösung im Handy zeigen</button>
+  <div class="reveal" id="revealBox" hidden></div>
+</section>
+
+<!-- DIGITAL: SETUP -->
+<section id="setup">
+  <div class="top"><button class="ghost" id="bHome2">Start</button></div>
+  <h2>Ohne Karten spielen</h2>
+  <p class="mute" style="margin:0">Ein Handy wird reihum weitergereicht. Jede Person startet mit einem aufgedeckten Werk.</p>
+  <div class="players" id="pList"></div>
+  <div class="row"><button id="bAddP">+ Person</button><button id="bDelP">− Person</button></div>
+  <label class="mute">Gewonnen hat, wer zuerst <b id="goalV" style="color:var(--ink)">10</b> Werke im Zeitstrahl hat
+    <input type="range" id="goal" min="4" max="15" value="10" style="width:100%;accent-color:var(--gold)">
+  </label>
+  <button class="main" id="bStart">Los geht's</button>
+</section>
+
+<!-- DIGITAL: ZUG -->
+<section id="turn">
+  <div class="top"><button class="ghost" id="bHome3">Ende</button><div class="score" id="score"></div></div>
+  <h2 id="turnName"></h2>
+  <div class="disc" id="disc2" style="width:min(42vw,170px)"></div>
+  <div class="row">
+    <button class="main" id="bPlay2">Abspielen</button>
+    <button id="bJoker">Joker: überspringen</button>
+  </div>
+  <div class="msg" id="turnMsg">Wohin gehört dieses Werk? Tippe auf eine Lücke.</div>
+  <div class="tl" id="tl"></div>
+  <div id="after" hidden class="tl"></div>
+</section>
+
+<!-- REGELN -->
+<section id="rules" class="rules">
+  <div class="top"><button class="ghost" id="bHome4">Start</button></div>
+  <h2>Spielregeln</h2>
+  <p><b>Ziel:</b> Wer zuerst 10 Karten richtig in seinem Zeitstrahl liegen hat, gewinnt.</p>
+  <ol>
+    <li><b>Vorbereitung:</b> Jede Person zieht eine Karte und legt sie mit der Jahreszahl nach oben vor sich. Das ist der Anfang des eigenen Zeitstrahls. Alle bekommen 2 Joker-Marken.</li>
+    <li><b>Zug:</b> Wer dran ist, zieht eine Karte, scannt den QR-Code und hört das Stück. Dann legt die Person die Karte verdeckt dorthin, wo sie zeitlich passt: vor, zwischen oder hinter die vorhandenen Karten.</li>
+    <li><b>Auflösen:</b> Karte umdrehen. Liegt sie richtig, bleibt sie liegen. Sonst kommt sie aus dem Spiel. Gleiche Jahre dürfen in beliebiger Reihenfolge liegen.</li>
+    <li><b>Joker verdienen:</b> Wer vor dem Umdrehen Komponist und Werk richtig nennt, bekommt einen Joker (höchstens 5).</li>
+    <li><b>Joker einsetzen:</b> 1 Joker, um eine Karte zu überspringen und eine neue zu ziehen. Oder 1 Joker, um zu widersprechen: Liegt die Karte der anderen Person falsch, darf die widersprechende Person sie an ihrer gewählten Stelle in den eigenen Zeitstrahl legen, wenn sie dort richtig ist. Wer zuerst widerspricht, ist dran.</li>
+    <li><b>Kauf:</b> 3 Joker können gegen eine Karte getauscht werden, die direkt richtig in den eigenen Zeitstrahl gelegt wird.</li>
+  </ol>
+  <p class="small">Jahreszahl = Jahr der Fertigstellung des Werks. Bei unsicherer Datierung steht „um“ auf der Karte.</p>
+</section>
+
+<audio id="au" preload="none" playsinline></audio>
+<canvas id="cv" hidden></canvas>
+<script src="works.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const W = window.WORKS;
+const hash = s => { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36).slice(0, 6); };
+W.forEach(w => w.code = hash(w.id));
+const byCode = Object.fromEntries(W.map(w => [w.code, w]));
+$("nWorks").textContent = W.length;
+
+/* Ansichten */
+const show = id => { document.querySelectorAll("section").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0, 0); };
+["bHome1","bHome2","bHome4"].forEach(b => $(b).onclick = () => { stopAll(); show("home"); });
+$("bHome3").onclick = () => { stopAll(); show("home"); };
+$("bRules").onclick = () => show("rules");
+
+/* Audio (iOS: erst nach einer Berührung freischalten) */
+const au = $("au");
+let unlocked = false;
+function silentWav() {
+  const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), s = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+  s(0,"RIFF"); v.setUint32(4,36+n,true); s(8,"WAVEfmt "); v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+  v.setUint32(24,8000,true); v.setUint32(28,8000,true); v.setUint16(32,1,true); v.setUint16(34,8,true); s(36,"data"); v.setUint32(40,n,true); b.fill(128,44);
+  return "data:audio/wav;base64," + btoa(String.fromCharCode(...b));
+}
+function unlock() { if (unlocked) return; unlocked = true; au.src = silentWav(); au.play().catch(() => { unlocked = false; }); }
+let current = null;
+function load(w) { current = w; au.src = w.audio; au.load(); au.dataset.start = w.start || 0; }
+au.addEventListener("loadedmetadata", () => { const s = +au.dataset.start || 0; if (s && au.duration > s) au.currentTime = s; });
+async function play() { try { await au.play(); } catch (e) { setPlayLabels(); } }
+function stopAll() { au.pause(); stopCam(); }
+function setPlayLabels() {
+  const p = !au.paused && current && !au.src.startsWith("data:");
+  $("bPlay").textContent = $("bPlay2").textContent = p ? "Pause" : "Abspielen";
+  $("disc").classList.toggle("spin", p); $("disc2").classList.toggle("spin", p);
+}
+["play","pause","playing","ended"].forEach(e => au.addEventListener(e, setPlayLabels));
+au.addEventListener("timeupdate", () => { $("prog").style.width = (au.duration ? au.currentTime / au.duration * 100 : 0) + "%"; });
+au.addEventListener("error", () => { if (current && !au.src.startsWith("data:")) $("turnMsg").textContent = $("scanMsg").textContent = "Aufnahme konnte nicht geladen werden. Internet prüfen."; });
+const toggle = () => au.paused ? play() : au.pause();
+$("bPlay").onclick = toggle; $("bPlay2").onclick = toggle;
+$("bBack").onclick = () => au.currentTime = Math.max(0, au.currentTime - 15);
+$("bFwd").onclick = () => au.currentTime = Math.min(au.duration || 0, au.currentTime + 15);
+
+/* Scanner */
+let stream = null, raf = 0;
+const vid = $("vid"), cv = $("cv"), cx = cv.getContext("2d", { willReadFrequently: true });
+function stopCam() { cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; }
+function codeFrom(text) { const m = String(text).match(/(?:[#?&]c=)?([a-z0-9]{2,8})\s*$/i); return m && byCode[m[1].toLowerCase()] ? m[1].toLowerCase() : null; }
+async function startScan() {
+  unlock(); au.pause();
+  show("scan"); $("scanMsg").textContent = "QR-Code der Karte in den Rahmen halten";
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+  } catch (e) { $("scanMsg").textContent = "Kein Kamerazugriff. In den Einstellungen erlauben oder die Karte mit der Kamera-App scannen."; return; }
+  vid.srcObject = stream; await vid.play().catch(() => {});
+  const tick = () => {
+    if (!stream) return;
+    if (vid.readyState >= 2) {
+      const sc = 480 / Math.max(vid.videoWidth, vid.videoHeight);
+      cv.width = Math.round(vid.videoWidth * sc); cv.height = Math.round(vid.videoHeight * sc);
+      cx.drawImage(vid, 0, 0, cv.width, cv.height);
+      const r = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: "dontInvert" });
+      if (r) { const c = codeFrom(r.data); if (c) { stopCam(); if (navigator.vibrate) navigator.vibrate(60); openCard(byCode[c], true); return; } $("scanMsg").textContent = "Diese Karte gehört nicht zu Zeitklang."; }
+    }
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+function openCard(w, autoplay) {
+  $("revealBox").hidden = true; $("bReveal").hidden = false; $("prog").style.width = "0";
+  load(w); show("player"); setPlayLabels();
+  if (autoplay) play();
+}
+$("bScan").onclick = startScan; $("bNext").onclick = startScan;
+$("bScanCancel").onclick = () => { stopCam(); show("home"); };
+$("bReveal").onclick = () => {
+  const w = current, b = $("revealBox");
+  b.innerHTML = ""; const y = document.createElement("div"); y.className = "y"; y.textContent = (w.approx ? "um " : "") + w.year;
+  const t = document.createElement("div"); t.innerHTML = "<b></b><br><span></span>"; t.querySelector("b").textContent = w.composer; t.querySelector("span").textContent = w.title;
+  b.append(y, t); b.hidden = false; $("bReveal").hidden = true;
+};
+/* Direktaufruf über Kamera-App: …/#c=code */
+function fromHash() { const c = codeFrom(location.hash); if (c) { history.replaceState(null, "", location.pathname); openCard(byCode[c], false); } }
+fromHash(); window.addEventListener("hashchange", fromHash);
+
+/* Digitales Spiel */
+let names = ["Spieler 1", "Spieler 2"], G = null;
+function renderPlayers() {
+  $("pList").innerHTML = names.map((n, i) => `<input aria-label="Name ${i + 1}" data-i="${i}" maxlength="16">`).join("");
+  $("pList").querySelectorAll("input").forEach(inp => { inp.value = names[inp.dataset.i]; inp.oninput = () => names[inp.dataset.i] = inp.value || `Spieler ${+inp.dataset.i + 1}`; });
+}
+$("bDigital").onclick = () => { renderPlayers(); show("setup"); };
+$("bAddP").onclick = () => { if (names.length < 8) { names.push(`Spieler ${names.length + 1}`); renderPlayers(); } };
+$("bDelP").onclick = () => { if (names.length > 1) { names.pop(); renderPlayers(); } };
+$("goal").oninput = e => $("goalV").textContent = e.target.value;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+$("bStart").onclick = () => {
+  unlock();
+  const deck = shuffle([...W]);
+  G = { deck, goal: +$("goal").value, cur: 0, players: names.map(n => ({ name: n, tl: [deck.pop()], jokers: 2 })) };
+  nextTurn(false);
+};
+const P = () => G.players[G.cur];
+function cardEl(w, cls = "") {
+  const d = document.createElement("div"); d.className = "tcard " + cls;
+  const y = document.createElement("div"); y.className = "y"; y.textContent = w.year;
+  const b = document.createElement("b"); b.textContent = w.composer;
+  const s = document.createElement("span"); s.textContent = w.title;
+  d.append(y, b, s); return d;
+}
+function renderScore() {
+  $("score").innerHTML = "";
+  G.players.forEach((p, i) => { const s = document.createElement("span"); s.className = i === G.cur ? "cur" : ""; s.textContent = `${p.name} ${p.tl.length}/${G.goal}`; $("score").append(s); });
+}
+function nextTurn(advance = true) {
+  if (advance) G.cur = (G.cur + 1) % G.players.length;
+  if (!G.deck.length) { endGame("Alle Karten sind gespielt."); return; }
+  G.card = G.deck.pop(); G.done = false;
+  $("turnName").textContent = `${P().name} ist dran`;
+  $("turnMsg").textContent = "Wohin gehört dieses Werk? Tippe auf eine Lücke.";
+  $("turnMsg").className = "msg"; $("after").hidden = true;
+  $("bJoker").textContent = `Joker: überspringen (${P().jokers})`; $("bJoker").disabled = P().jokers < 1;
+  renderScore(); renderTL(); load(G.card); show("turn"); setPlayLabels(); play();
+}
+function renderTL(placedAt = -1, ok = null) {
+  const tl = $("tl"); tl.innerHTML = ""; const list = P().tl;
+  const gap = i => { const g = document.createElement("button"); g.className = "gap"; g.textContent = i === 0 ? "davor" : i === list.length ? "danach" : "hier dazwischen"; g.onclick = () => place(i); return g; };
+  list.forEach((w, i) => {
+    if (placedAt === -1) tl.append(gap(i));
+    else if (placedAt === i) tl.append(cardEl(G.card, ok ? "new" : "wrong"));
+    tl.append(cardEl(w));
+  });
+  if (placedAt === -1) tl.append(gap(list.length)); else if (placedAt === list.length) tl.append(cardEl(G.card, ok ? "new" : "wrong"));
+}
+function place(i) {
+  if (G.done) return; G.done = true;
+  const l = P().tl, y = G.card.year;
+  const ok = (i === 0 || l[i - 1].year <= y) && (i === l.length || l[i].year >= y);
+  renderTL(i, ok);
+  if (ok) l.splice(i, 0, G.card);
+  $("turnMsg").className = "msg " + (ok ? "ok" : "bad");
+  $("turnMsg").textContent = ok ? `Richtig! ${G.card.approx ? "um " : ""}${y}` : `Leider falsch: ${G.card.approx ? "um " : ""}${y}`;
+  const a = $("after"); a.innerHTML = ""; a.hidden = false;
+  const jb = document.createElement("button"); jb.textContent = "Komponist & Werk richtig genannt: +1 Joker";
+  jb.onclick = () => { P().jokers = Math.min(5, P().jokers + 1); jb.disabled = true; jb.textContent = `Joker gutgeschrieben (${P().jokers})`; };
+  const nb = document.createElement("button"); nb.className = "main";
+  if (l.length >= G.goal) { nb.textContent = `${P().name} gewinnt!`; nb.onclick = () => endGame(`${P().name} hat ${G.goal} Werke im Zeitstrahl.`); }
+  else { nb.textContent = "Weitergeben"; nb.onclick = () => { au.pause(); nextTurn(); }; }
+  a.append(jb, nb);
+  a.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+$("bJoker").onclick = () => { if (P().jokers < 1 || G.done) return; P().jokers--; nextTurn(false); };
+function endGame(text) {
+  au.pause(); $("turnName").textContent = "Spielende"; $("turnMsg").className = "msg ok"; $("turnMsg").textContent = text;
+  $("tl").innerHTML = ""; const a = $("after"); a.innerHTML = ""; a.hidden = false;
+  const b = document.createElement("button"); b.className = "main"; b.textContent = "Neues Spiel"; b.onclick = () => show("setup"); a.append(b);
+}
+
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>

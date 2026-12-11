@@ -1,0 +1,2 @@
+{"name":"Zeitklang","short_name":"Zeitklang","start_url":"./","scope":"./","display":"standalone","background_color":"#3d0b1c","theme_color":"#3d0b1c","lang":"de",
+ "icons":[{"src":"icon-180.png","sizes":"180x180","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
