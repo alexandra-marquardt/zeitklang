@@ -38,8 +38,15 @@ button:disabled{opacity:.4}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .top button{min-height:44px;padding:8px 14px;font-size:15px}
 /* Startbild */
-.hero{background:var(--bg2);border-radius:22px;padding:18px 12px 8px;overflow:hidden}
+.hero{background:radial-gradient(ellipse at 50% 45%,rgba(226,176,74,.2),transparent 70%),var(--bg2);border-radius:22px;padding:18px 12px 8px;overflow:hidden}
 .hero svg{width:100%;height:auto;display:block}
+.hero .notes>g{animation:bob 4s ease-in-out infinite}
+.hero .notes .n2{animation-delay:-.8s}.hero .notes .n3{animation-delay:-1.6s}.hero .notes .n4{animation-delay:-2.4s}.hero .notes .n5{animation-delay:-3.2s}
+.hero .stars{animation:twinkle 3s ease-in-out infinite alternate}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes twinkle{from{opacity:.45}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hero .notes>g,.hero .stars{animation:none}}
+
 /* Scanner */
 #scan{padding:0;max-width:none;background:#000;position:relative}
 #scan video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
@@ -82,24 +89,43 @@ code{overflow-wrap:anywhere;color:var(--ink)}summary{cursor:pointer;min-height:3
 <!-- START -->
 <section id="home" class="on">
   <div class="hero" aria-hidden="true">
-    <svg viewBox="0 0 360 170" font-family="Bodoni Moda, serif">
-      <g stroke="#f7efe4" stroke-opacity=".35" stroke-width="1.4">
-        <line x1="0" y1="60" x2="360" y2="60"/><line x1="0" y1="72" x2="360" y2="72"/><line x1="0" y1="84" x2="360" y2="84"/><line x1="0" y1="96" x2="360" y2="96"/><line x1="0" y1="108" x2="360" y2="108"/>
-      </g>
-      <g fill="#e2b04a">
-        <ellipse cx="38" cy="102" rx="8" ry="6" transform="rotate(-20 38 102)"/><rect x="44" y="58" width="2.4" height="44"/>
-        <ellipse cx="108" cy="90" rx="8" ry="6" transform="rotate(-20 108 90)"/><rect x="114" y="46" width="2.4" height="44"/>
-        <ellipse cx="178" cy="78" rx="8" ry="6" transform="rotate(-20 178 78)"/><rect x="184" y="34" width="2.4" height="44"/>
-        <ellipse cx="248" cy="84" rx="8" ry="6" transform="rotate(-20 248 84)"/><rect x="254" y="40" width="2.4" height="44"/>
-        <ellipse cx="318" cy="66" rx="8" ry="6" transform="rotate(-20 318 66)"/><rect x="324" y="22" width="2.4" height="44"/>
-      </g>
-      <g fill="#f7efe4" font-size="17" font-weight="800" text-anchor="middle">
-        <text x="40" y="140">1607</text><text x="110" y="140">1741</text><text x="180" y="140">1808</text><text x="250" y="140">1876</text><text x="320" y="140">1928</text>
-      </g>
-      <g fill="#d9c2b4" font-size="10" text-anchor="middle" font-family="Figtree, sans-serif">
-        <text x="40" y="156">Monteverdi</text><text x="110" y="156">Händel</text><text x="180" y="156">Beethoven</text><text x="250" y="156">Tschaikowsky</text><text x="320" y="156">Ravel</text>
-      </g>
-    </svg>
+<svg viewBox="0 18 360 172">
+  <defs>
+    <radialGradient id="hglow" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#e2b04a" stop-opacity=".22"/><stop offset="1" stop-color="#e2b04a" stop-opacity="0"/></radialGradient>
+    <path id="hclef" d="M22 140 C20 152 40 154 39 138 L 30 30 C 28 12 42 8 40 26 C 38 44 14 60 12 84 C 10 108 30 120 46 110 C 60 100 54 76 36 78 C 22 80 22 98 34 102"/>
+    <path id="hstar" d="M0 -6 C1 -1 1 -1 6 0 C1 1 1 1 0 6 C-1 1 -1 1 -6 0 C-1 -1 -1 -1 0 -6Z"/>
+  </defs>
+  <g fill="none" stroke="#f7efe4" stroke-opacity=".32" stroke-width="1.3">
+    <path d="M-10 78 C70 58 150 118 240 88 S340 58 370 70"/>
+    <path d="M-10 89 C70 69 150 129 240 99 S340 69 370 81"/>
+    <path d="M-10 100 C70 80 150 140 240 110 S340 80 370 92"/>
+    <path d="M-10 111 C70 91 150 151 240 121 S340 91 370 103"/>
+    <path d="M-10 122 C70 102 150 162 240 132 S340 102 370 114"/>
+  </g>
+  <g class="clef"><use href="#hclef" transform="translate(10 30) scale(.72)" fill="none" stroke="#e2b04a" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="131.5" r="4.3" fill="#e2b04a"/></g>
+  <g class="notes" fill="#e2b04a">
+    <g class="n1"><ellipse cx="78" cy="100" rx="6.5" ry="4.8" transform="rotate(-22 78 100)"/><rect x="83" y="66" width="2" height="34"/>
+      <ellipse cx="104" cy="106" rx="6.5" ry="4.8" transform="rotate(-22 104 106)"/><rect x="109" y="72" width="2" height="34"/>
+      <path d="M83 66 L111 72 L111 78 L83 72Z"/></g>
+    <g class="n2" fill="#f7efe4"><ellipse cx="146" cy="96" rx="6.5" ry="4.8" transform="rotate(-22 146 96)"/><rect x="151" y="58" width="2" height="38"/>
+      <path d="M153 58 C154 68 166 70 162 84 C164 72 156 70 153 66Z"/></g>
+    <g class="n3"><ellipse cx="190" cy="132" rx="6.5" ry="4.8" transform="rotate(-22 190 132)"/><rect x="195" y="94" width="2" height="38"/>
+      <ellipse cx="214" cy="120" rx="6.5" ry="4.8" transform="rotate(-22 214 120)"/><rect x="219" y="82" width="2" height="38"/>
+      <ellipse cx="238" cy="110" rx="6.5" ry="4.8" transform="rotate(-22 238 110)"/><rect x="243" y="72" width="2" height="38"/>
+      <path d="M195 94 L245 72 L245 78 L195 100Z"/><path d="M195 102 L245 80 L245 85 L195 107Z"/></g>
+    <g class="n4" fill="#f7efe4"><ellipse cx="282" cy="86" rx="7" ry="5" transform="rotate(-22 282 86)" fill="none" stroke="#f7efe4" stroke-width="2.2"/><rect x="287.5" y="50" width="2" height="35"/></g>
+    <g class="n5"><path d="M318 64 a10 10 0 0 1 20 0" fill="none" stroke="#e2b04a" stroke-width="2.4" stroke-linecap="round"/><circle cx="328" cy="62" r="2.2"/>
+      <ellipse cx="328" cy="78" rx="7.5" ry="5.2" transform="rotate(-22 328 78)" fill="none" stroke="#e2b04a" stroke-width="2.6"/></g>
+  </g>
+  <g class="stars" fill="#f7efe4">
+    <use href="#hstar" transform="translate(60 40) scale(.8)" opacity=".7"/>
+    <use href="#hstar" transform="translate(176 34) scale(.6)" opacity=".5"/>
+    <use href="#hstar" transform="translate(262 160) scale(.7)" opacity=".6"/>
+    <use href="#hstar" transform="translate(120 168) scale(.5)" opacity=".45"/>
+    <use href="#hstar" transform="translate(344 36) scale(.55)" opacity=".55"/>
+    <circle cx="232" cy="40" r="1.6" opacity=".6"/><circle cx="96" cy="150" r="1.3" opacity=".5"/><circle cx="306" cy="140" r="1.5" opacity=".5"/>
+  </g>
+</svg>
   </div>
   <div>
     <h1>Zeitklang</h1>
