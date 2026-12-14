@@ -89,8 +89,9 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:#ffffff
 .eras b{display:block;font-size:14px}.eras span{font:600 15px/1.2 "Bodoni Moda",serif;color:var(--gold)}
 
 /* Token */
-.jk svg{height:72%;width:auto;color:#3d0b1c}
-.jk{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--deep);align-items:center;justify-content:center;font:800 17px/1 "Bodoni Moda",serif;vertical-align:-8px;margin:0 2px;box-shadow:inset 0 0 0 2px #2a071233}
+.jk svg{width:70%;height:70%;color:var(--gold)}
+.jk svg use,.tokens .t svg use{width:100%;height:100%}
+.jk{display:inline-flex;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#7a2a3a,#4a1222 60%,#2a0712);align-items:center;justify-content:center;vertical-align:-8px;margin:0 2px;box-shadow:0 0 0 1.5px var(--gold)}
 .jgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
 .jgrid div{background:#ffffff0d;border-radius:16px;padding:14px 16px}
 .jgrid .cost{display:flex;gap:2px;margin-bottom:6px}
@@ -148,15 +149,15 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
  .toc{display:none}
  .tokens{display:block;break-before:page}
  .tokens .sheet{display:grid;grid-template-columns:repeat(6,25mm);gap:4mm;justify-content:center;margin-top:6mm}
- .tokens .t{width:25mm;height:25mm;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f0c868,#e2b04a 55%,#b9862a);border:.3mm dashed #2a071266;
-  display:flex;align-items:center;justify-content:center;color:#2a0712;font:800 13pt/1 "Bodoni Moda",serif;flex-direction:column}
- .tokens .t svg{height:15mm;width:auto;color:#3d0b1c}
- .tokens .t small{font:700 5pt/1 Figtree,sans-serif;letter-spacing:.15em;margin-top:1mm}
+ .tokens .t{width:25mm;height:25mm;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;
+  background:repeating-radial-gradient(circle,transparent 0 .9mm,#f7efe41a .9mm 1.05mm),radial-gradient(circle at 50% 42%,#7a2a3a 0,#4a1222 50%,#2a0712 100%);
+  box-shadow:inset 0 0 0 .8mm #e2b04a,inset 0 0 0 1.5mm #2a0712,inset 0 0 0 1.75mm #e2b04a99}
+ .tokens .t svg{width:17mm;height:17mm;color:#e2b04a;filter:drop-shadow(0 .3mm .3mm #0008)}
 }
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="clef"><path d="M22 140 C20 152 40 154 39 138 L 30 30 C 28 12 42 8 40 26 C 38 44 14 60 12 84 C 10 108 30 120 46 110 C 60 100 54 76 36 78 C 22 80 22 98 34 102" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="141" r="7" fill="currentColor"/></g></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="clef" viewBox="-60 -1140 791 1840"><path transform="scale(1 -1)" fill="currentColor" d="M376 415C374 427 376 428 382 434C398 449 419 470 438 491C522 583 572 702 572 815C572 902 548 988 507 1048C492 1070 466 1098 455 1098C441 1098 410 1072 390 1050C316 968 292 843 292 739C292 681 299 616 306 575C308 563 309 561 297 551C233 498 164 437 112 373C43 287 0 194 0 87C0 -87 119 -252 364 -252C387 -252 413 -250 433 -246C444 -244 446 -243 448 -255C460 -322 475 -409 475 -456C475 -604 375 -622 316 -622C262 -622 236 -606 236 -593C236 -586 245 -583 268 -576C299 -567 335 -540 335 -482C335 -427 300 -380 239 -380C172 -380 132 -433 132 -495C132 -560 171 -658 322 -658C389 -658 519 -628 519 -458C519 -401 501 -306 490 -244C488 -232 489 -233 503 -227C604 -187 671 -102 671 11C671 139 577 252 430 252C404 252 404 252 401 270ZM470 943C503 943 530 916 530 861C530 792 497 728 419 650C403 634 379 611 356 591C349 585 345 586 343 599C339 625 337 659 337 691C337 847 409 943 470 943ZM361 262C364 243 364 244 346 238C258 208 201 129 201 44C201 -46 248 -110 316 -133C324 -136 336 -139 343 -139C351 -139 355 -134 355 -128C355 -121 347 -118 340 -115C298 -97 268 -54 268 -8C268 49 307 92 368 109C384 113 386 112 388 101L438 -197C440 -208 439 -208 424 -211C408 -214 388 -216 368 -216C193 -216 80 -119 80 20C80 79 90 158 173 252C233 319 279 356 326 394C336 402 338 401 340 390ZM430 103C428 115 429 118 441 117C522 110 589 42 589 -46C589 -109 551 -160 495 -188C483 -194 481 -194 479 -182Z"/></symbol></defs></svg>
 <div class="wrap">
 
 <div class="top noprint">
@@ -208,7 +209,7 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
       <b>Spotify Premium</b><span>auf dem Handy, mit dem gespielt wird</span>
     </div>
     <div>
-      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="22" cy="30" r="14" fill="#e2b04a"/><circle cx="34" cy="24" r="14" fill="#f0c868" stroke="#3d0b1c" stroke-width="2"/><g transform="translate(29.5 14.5) scale(.12)" color="#3d0b1c"><use href="#clef"/></g></svg>
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="22" cy="32" r="14" fill="#2a0712" stroke="#e2b04a" stroke-width="2"/><circle cx="34" cy="24" r="14" fill="#4a1222" stroke="#e2b04a" stroke-width="2"/><svg x="22" y="12" width="24" height="24" color="#e2b04a"><use href="#clef"/></svg></svg>
       <b>Token</b><span>2 pro Person plus Vorrat. Münzen gehen auch, Token zum Ausschneiden liegen dem Ausdruck bei</span>
     </div>
   </div>
@@ -282,7 +283,7 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
   <ul>
     <li>Mischt die Karten und legt sie als Stapel mit dem QR-Code nach oben in die Mitte.</li>
     <li>Jede Person nimmt eine Karte, dreht sie um und legt sie mit der Jahreszahl nach oben vor sich. Das ist der Anfang des eigenen Zeitstrahls.</li>
-    <li>Alle bekommen <span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span> zwei Token. Der Rest liegt als Vorrat bereit.</li>
+    <li>Alle bekommen <span class="jk"><svg aria-hidden="true"><use href="#clef"/></svg></span><span class="jk"><svg aria-hidden="true"><use href="#clef"/></svg></span> zwei Token. Der Rest liegt als Vorrat bereit.</li>
     <li>Wer zuletzt in einem Konzert war, beginnt. Danach geht es im Uhrzeigersinn weiter, und das Handy wandert mit.</li>
   </ul>
 
@@ -329,9 +330,9 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
   <h3>Token</h3>
   <p class="mute">Wer <b>vor dem Umdrehen</b> Komponist und Werk richtig nennt, bekommt einen Token aus dem Vorrat, egal ob die Karte danach richtig liegt. Mehr als 5 Token darf niemand haben.</p>
   <div class="jgrid">
-    <div><span class="cost"><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span></span><b>Überspringen</b><p>Ein Werk ist euch völlig fremd? Token abgeben, Karte unter den Stapel legen und neu ziehen.</p></div>
-    <div><span class="cost"><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span></span><b>Widersprechen</b><p>Ihr glaubt, die Karte einer anderen Person liegt falsch? Token in die Mitte legen und zeigen, wo sie in <b>eurem</b> Zeitstrahl hingehört. Liegt die andere Person falsch und ihr richtig, wandert die Karte zu euch. Wer zuerst widerspricht, ist dran.</p></div>
-    <div><span class="cost"><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span></span><b>Eintauschen</b><p>Drei Token abgeben, eine Karte ziehen, umdrehen und direkt an die richtige Stelle des eigenen Zeitstrahls legen. Ohne Raten, ohne Risiko.</p></div>
+    <div><span class="cost"><span class="jk"><svg aria-hidden="true"><use href="#clef"/></svg></span></span><b>Überspringen</b><p>Ein Werk ist euch völlig fremd? Token abgeben, Karte unter den Stapel legen und neu ziehen.</p></div>
+    <div><span class="cost"><span class="jk"><svg aria-hidden="true"><use href="#clef"/></svg></span></span><b>Widersprechen</b><p>Ihr glaubt, die Karte einer anderen Person liegt falsch? Token in die Mitte legen und zeigen, wo sie in <b>eurem</b> Zeitstrahl hingehört. Liegt die andere Person falsch und ihr richtig, wandert die Karte zu euch. Wer zuerst widerspricht, ist dran.</p></div>
+    <div><span class="cost"><span class="jk"><svg aria-hidden="true"><use href="#clef"/></svg></span><span class="jk"><svg aria-hidden="true"><use href="#clef"/></svg></span><span class="jk"><svg aria-hidden="true"><use href="#clef"/></svg></span></span><b>Eintauschen</b><p>Drei Token abgeben, eine Karte ziehen, umdrehen und direkt an die richtige Stelle des eigenen Zeitstrahls legen. Ohne Raten, ohne Risiko.</p></div>
   </div>
 
   <h3>Spielende</h3>
@@ -404,7 +405,7 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
 
 </div>
 <script>
-document.getElementById("sheet").innerHTML = '<div class="t"><svg viewBox="2 2 54 156"><use href="#clef"/></svg><small>TOKEN</small></div>'.repeat(42);
+document.getElementById("sheet").innerHTML = '<div class="t"><svg><use href="#clef"/></svg></div>'.repeat(42);
 window.addEventListener("beforeprint", () => document.querySelectorAll("details").forEach(d => d.open = true));
 </script>
 </body>
