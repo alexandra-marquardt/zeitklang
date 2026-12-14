@@ -195,7 +195,7 @@ code{overflow-wrap:anywhere;color:var(--ink)}summary{cursor:pointer;min-height:3
   <div class="disc" id="disc2" style="width:min(42vw,170px)"></div>
   <div class="row">
     <button class="main" id="bPlay2">Abspielen</button>
-    <button id="bJoker">Joker: überspringen</button>
+    <button id="bJoker">Token: überspringen</button>
   </div>
   <div class="msg" id="turnMsg" data-def="Wohin gehört dieses Werk? Tippe auf eine Lücke.">Wohin gehört dieses Werk? Tippe auf eine Lücke.</div>
   <div class="tl" id="tl"></div>
@@ -208,12 +208,12 @@ code{overflow-wrap:anywhere;color:var(--ink)}summary{cursor:pointer;min-height:3
   <h2>Spielregeln</h2>
   <p><b>Ziel:</b> Wer zuerst 10 Karten richtig in seinem Zeitstrahl liegen hat, gewinnt.</p>
   <ol>
-    <li><b>Vorbereitung:</b> Jede Person zieht eine Karte und legt sie mit der Jahreszahl nach oben vor sich. Das ist der Anfang des eigenen Zeitstrahls. Alle bekommen 2 Joker-Marken.</li>
+    <li><b>Vorbereitung:</b> Jede Person zieht eine Karte und legt sie mit der Jahreszahl nach oben vor sich. Das ist der Anfang des eigenen Zeitstrahls. Alle bekommen 2 Token.</li>
     <li><b>Zug:</b> Wer dran ist, zieht eine Karte, scannt den QR-Code und hört das Stück. Dann legt die Person die Karte verdeckt dorthin, wo sie zeitlich passt: vor, zwischen oder hinter die vorhandenen Karten.</li>
     <li><b>Auflösen:</b> Karte umdrehen. Liegt sie richtig, bleibt sie liegen. Sonst kommt sie aus dem Spiel. Gleiche Jahre dürfen in beliebiger Reihenfolge liegen.</li>
-    <li><b>Joker verdienen:</b> Wer vor dem Umdrehen Komponist und Werk richtig nennt, bekommt einen Joker (höchstens 5).</li>
-    <li><b>Joker einsetzen:</b> 1 Joker, um eine Karte zu überspringen und eine neue zu ziehen. Oder 1 Joker, um zu widersprechen: Liegt die Karte der anderen Person falsch, darf die widersprechende Person sie an ihrer gewählten Stelle in den eigenen Zeitstrahl legen, wenn sie dort richtig ist. Wer zuerst widerspricht, ist dran.</li>
-    <li><b>Kauf:</b> 3 Joker können gegen eine Karte getauscht werden, die direkt richtig in den eigenen Zeitstrahl gelegt wird.</li>
+    <li><b>Token verdienen:</b> Wer vor dem Umdrehen Komponist und Werk richtig nennt, bekommt einen Token (höchstens 5).</li>
+    <li><b>Token einsetzen:</b> 1 Token, um eine Karte zu überspringen und eine neue zu ziehen. Oder 1 Token, um zu widersprechen: Liegt die Karte der anderen Person falsch, darf die widersprechende Person sie an ihrer gewählten Stelle in den eigenen Zeitstrahl legen, wenn sie dort richtig ist. Wer zuerst widerspricht, ist dran.</li>
+    <li><b>Kauf:</b> 3 Token können gegen eine Karte getauscht werden, die direkt richtig in den eigenen Zeitstrahl gelegt wird.</li>
   </ol>
   <p class="small">Jahreszahl = Jahr der Fertigstellung des Werks. Bei unsicherer Datierung steht „um“ auf der Karte.</p>
   <a class="btn main" href="anleitung.html#regeln">Ausführliche Anleitung</a>
@@ -416,7 +416,7 @@ function nextTurn(advance = true) {
   $("turnName").textContent = `${P().name} ist dran`;
   $("turnMsg").textContent = "Wohin gehört dieses Werk? Tippe auf eine Lücke.";
   $("turnMsg").className = "msg"; $("after").hidden = true;
-  $("bJoker").textContent = `Joker: überspringen (${P().jokers})`; $("bJoker").disabled = P().jokers < 1;
+  $("bJoker").textContent = `Token: überspringen (${P().jokers})`; $("bJoker").disabled = P().jokers < 1;
   renderScore(); renderTL(); load(G.card); show("turn"); setPlayLabels(); play(true);
 }
 function renderTL(placedAt = -1, ok = null) {
@@ -438,8 +438,8 @@ function place(i) {
   $("turnMsg").className = "msg " + (ok ? "ok" : "bad");
   $("turnMsg").textContent = ok ? `Richtig! ${G.card.approx ? "um " : ""}${y}` : `Leider falsch: ${G.card.approx ? "um " : ""}${y}`;
   const a = $("after"); a.innerHTML = ""; a.hidden = false;
-  const jb = document.createElement("button"); jb.textContent = "Komponist & Werk richtig genannt: +1 Joker";
-  jb.onclick = () => { P().jokers = Math.min(5, P().jokers + 1); jb.disabled = true; jb.textContent = `Joker gutgeschrieben (${P().jokers})`; };
+  const jb = document.createElement("button"); jb.textContent = "Komponist & Werk richtig genannt: +1 Token";
+  jb.onclick = () => { P().jokers = Math.min(5, P().jokers + 1); jb.disabled = true; jb.textContent = `Token gutgeschrieben (${P().jokers})`; };
   const nb = document.createElement("button"); nb.className = "main";
   if (l.length >= G.goal) { nb.textContent = `${P().name} gewinnt!`; nb.onclick = () => endGame(`${P().name} hat ${G.goal} Werke im Zeitstrahl.`); }
   else { nb.textContent = "Weitergeben"; nb.onclick = () => { pauseIt(); nextTurn(); }; }
