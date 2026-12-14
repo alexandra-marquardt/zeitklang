@@ -89,6 +89,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:#ffffff
 .eras b{display:block;font-size:14px}.eras span{font:600 15px/1.2 "Bodoni Moda",serif;color:var(--gold)}
 
 /* Joker */
+.jk svg{height:72%;width:auto;color:#3d0b1c}
 .jk{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--deep);align-items:center;justify-content:center;font:800 17px/1 "Bodoni Moda",serif;vertical-align:-8px;margin:0 2px;box-shadow:inset 0 0 0 2px #2a071233}
 .jgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
 .jgrid div{background:#ffffff0d;border-radius:16px;padding:14px 16px}
@@ -149,11 +150,13 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
  .tokens .sheet{display:grid;grid-template-columns:repeat(6,25mm);gap:4mm;justify-content:center;margin-top:6mm}
  .tokens .t{width:25mm;height:25mm;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f0c868,#e2b04a 55%,#b9862a);border:.3mm dashed #2a071266;
   display:flex;align-items:center;justify-content:center;color:#2a0712;font:800 13pt/1 "Bodoni Moda",serif;flex-direction:column}
+ .tokens .t svg{height:15mm;width:auto;color:#3d0b1c}
  .tokens .t small{font:700 5pt/1 Figtree,sans-serif;letter-spacing:.15em;margin-top:1mm}
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="clef"><path d="M22 140 C20 152 40 154 39 138 L 30 30 C 28 12 42 8 40 26 C 38 44 14 60 12 84 C 10 108 30 120 46 110 C 60 100 54 76 36 78 C 22 80 22 98 34 102" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="141" r="7" fill="currentColor"/></g></defs></svg>
 <div class="wrap">
 
 <div class="top noprint">
@@ -205,7 +208,7 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
       <b>Spotify Premium</b><span>auf dem Handy, mit dem gespielt wird</span>
     </div>
     <div>
-      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="22" cy="30" r="14" fill="#e2b04a"/><circle cx="34" cy="24" r="14" fill="#f0c868" stroke="#3d0b1c" stroke-width="2"/><text x="34" y="30" text-anchor="middle" font-family="Bodoni Moda,serif" font-weight="800" font-size="16" fill="#3d0b1c">J</text></svg>
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="22" cy="30" r="14" fill="#e2b04a"/><circle cx="34" cy="24" r="14" fill="#f0c868" stroke="#3d0b1c" stroke-width="2"/><g transform="translate(29.5 14.5) scale(.12)" color="#3d0b1c"><use href="#clef"/></g></svg>
       <b>Joker-Marken</b><span>2 pro Person plus Vorrat. Münzen gehen auch, Marken zum Ausschneiden liegen dem Ausdruck bei</span>
     </div>
   </div>
@@ -279,7 +282,7 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
   <ul>
     <li>Mischt die Karten und legt sie als Stapel mit dem QR-Code nach oben in die Mitte.</li>
     <li>Jede Person nimmt eine Karte, dreht sie um und legt sie mit der Jahreszahl nach oben vor sich. Das ist der Anfang des eigenen Zeitstrahls.</li>
-    <li>Alle bekommen <span class="jk">J</span><span class="jk">J</span> zwei Joker-Marken. Der Rest liegt als Vorrat bereit.</li>
+    <li>Alle bekommen <span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span> zwei Joker-Marken. Der Rest liegt als Vorrat bereit.</li>
     <li>Wer zuletzt in einem Konzert war, beginnt. Danach geht es im Uhrzeigersinn weiter, und das Handy wandert mit.</li>
   </ul>
 
@@ -326,9 +329,9 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
   <h3>Joker</h3>
   <p class="mute">Joker bekommt, wer <b>vor dem Umdrehen</b> Komponist und Werk richtig nennt: eine Marke aus dem Vorrat, egal ob die Karte danach richtig liegt. Mehr als 5 Joker darf niemand haben.</p>
   <div class="jgrid">
-    <div><span class="cost"><span class="jk">J</span></span><b>Überspringen</b><p>Ein Werk ist euch völlig fremd? Joker abgeben, Karte unter den Stapel legen und neu ziehen.</p></div>
-    <div><span class="cost"><span class="jk">J</span></span><b>Widersprechen</b><p>Ihr glaubt, die Karte einer anderen Person liegt falsch? Joker in die Mitte legen und zeigen, wo sie in <b>eurem</b> Zeitstrahl hingehört. Liegt die andere Person falsch und ihr richtig, wandert die Karte zu euch. Wer zuerst widerspricht, ist dran.</p></div>
-    <div><span class="cost"><span class="jk">J</span><span class="jk">J</span><span class="jk">J</span></span><b>Eintauschen</b><p>Drei Joker abgeben, eine Karte ziehen, umdrehen und direkt an die richtige Stelle des eigenen Zeitstrahls legen. Ohne Raten, ohne Risiko.</p></div>
+    <div><span class="cost"><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span></span><b>Überspringen</b><p>Ein Werk ist euch völlig fremd? Joker abgeben, Karte unter den Stapel legen und neu ziehen.</p></div>
+    <div><span class="cost"><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span></span><b>Widersprechen</b><p>Ihr glaubt, die Karte einer anderen Person liegt falsch? Joker in die Mitte legen und zeigen, wo sie in <b>eurem</b> Zeitstrahl hingehört. Liegt die andere Person falsch und ihr richtig, wandert die Karte zu euch. Wer zuerst widerspricht, ist dran.</p></div>
+    <div><span class="cost"><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span><span class="jk"><svg viewBox="2 2 54 156" aria-hidden="true"><use href="#clef"/></svg></span></span><b>Eintauschen</b><p>Drei Joker abgeben, eine Karte ziehen, umdrehen und direkt an die richtige Stelle des eigenen Zeitstrahls legen. Ohne Raten, ohne Risiko.</p></div>
   </div>
 
   <h3>Spielende</h3>
@@ -401,7 +404,7 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
 
 </div>
 <script>
-document.getElementById("sheet").innerHTML = '<div class="t">J<small>JOKER</small></div>'.repeat(42);
+document.getElementById("sheet").innerHTML = '<div class="t"><svg viewBox="2 2 54 156"><use href="#clef"/></svg><small>JOKER</small></div>'.repeat(42);
 window.addEventListener("beforeprint", () => document.querySelectorAll("details").forEach(d => d.open = true));
 </script>
 </body>
