@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Klassik Hitster – Anleitung</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3d0b1c">
+<link rel="icon" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,600;0,6..96,800;1,6..96,600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#3d0b1c;--bg2:#57142b;--deep:#2a0712;--ink:#f7efe4;--mute:#dcc6b8;--gold:#e2b04a;--line:#ffffff1f;--paper:#f7efe4;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.wrap{max-width:720px;margin:0 auto;padding:0 20px 48px}
+h1,h2,h3,.serif{font-family:"Bodoni Moda",Didot,"Times New Roman",serif;font-weight:800;line-height:1.08;margin:0}
+h2{font-size:clamp(32px,8vw,44px);margin:0 0 6px}
+h3{font-size:23px;margin:26px 0 8px}
+p{margin:0 0 12px}
+a{color:var(--gold)}
+b,strong{color:#fff}
+.mute{color:var(--mute)}.small{font-size:15px}
+.kicker{font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--gold);margin:0 0 6px}
+
+/* Kopf */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 0}
+.btn{font:inherit;font-weight:700;font-size:15px;color:var(--ink);background:var(--bg2);border:0;border-radius:12px;min-height:44px;padding:8px 16px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.btn.gold{background:var(--gold);color:var(--deep)}
+.hero{position:relative;border-radius:26px;overflow:hidden;padding:30px 24px 26px;margin-bottom:20px;
+ background:radial-gradient(ellipse at 80% 10%,rgba(226,176,74,.22),transparent 60%),radial-gradient(circle at 50% 120%,#7a2a3a,var(--bg2) 60%)}
+.hero svg.rings{position:absolute;right:-90px;top:-70px;width:300px;height:300px;opacity:.9}
+@media (max-width:480px){.hero svg.rings{right:-130px;top:-120px;opacity:.6}}
+.hero h1{font-size:clamp(46px,13vw,72px);position:relative}
+.hero h1 em{display:block;font-style:italic;font-weight:600;font-size:.5em;color:var(--gold);margin-top:6px}
+.hero p{position:relative;max-width:30em;margin:14px 0 0;color:var(--mute)}
+.toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:0 0 8px;padding:0;list-style:none}
+.toc a{display:flex;align-items:center;gap:10px;background:#ffffff0d;border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);font-weight:600;min-height:52px}
+.toc a span{font:800 22px/1 "Bodoni Moda",serif;color:var(--gold);width:22px}
+
+/* Abschnitte */
+section{padding:34px 0 8px;border-top:1px solid var(--line);margin-top:30px}
+section:first-of-type{border-top:0;margin-top:10px}
+.box{background:#ffffff0d;border-radius:18px;padding:16px 18px;margin:14px 0}
+.box.gold{background:rgba(226,176,74,.13);border:1px solid rgba(226,176,74,.4)}
+.box.gold>b:first-child{color:var(--gold)}
+.box p:last-child,.box ul:last-child{margin-bottom:0}
+ul{padding-left:20px;margin:0 0 12px}li{margin:4px 0}
+
+/* Material */
+.kit{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.kit div{background:#ffffff0d;border-radius:16px;padding:14px;text-align:center}
+.kit svg{width:56px;height:56px;display:block;margin:0 auto 6px}
+.kit b{display:block;font-size:16px}.kit span{font-size:14px;color:var(--mute);line-height:1.35;display:block}
+
+/* Schritte */
+.steps{list-style:none;padding:0;margin:14px 0;counter-reset:s}
+.steps>li{counter-increment:s;position:relative;padding:0 0 18px 58px;margin:0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:-2px;width:40px;height:40px;border-radius:50%;background:var(--gold);color:var(--deep);
+ font:800 20px/40px "Bodoni Moda",serif;text-align:center}
+.steps>li::after{content:"";position:absolute;left:19px;top:44px;bottom:6px;width:2px;background:var(--line)}
+.steps>li:last-child::after{display:none}
+.steps>li>b:first-child{display:block;font-size:18px;margin-bottom:2px}
+.steps p{margin:4px 0 0;color:var(--mute)}
+.tag{display:inline-block;background:var(--bg2);border-radius:8px;padding:1px 8px;font-weight:700;color:var(--ink);font-size:.92em;white-space:nowrap}
+.tag.g{background:var(--gold);color:var(--deep)}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:#ffffff14;padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+
+/* Karte (Mini) */
+.cards{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:18px 0}
+.mini{width:132px;height:148px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;padding:10px;
+ background:radial-gradient(circle at 50% 45%,#7a2a3a 0,#4a1222 50%,#2a0712 100%);box-shadow:0 10px 26px #0006;position:relative;overflow:hidden}
+.mini .q{width:72px;height:72px;background:var(--paper);border-radius:8px;box-shadow:0 0 0 2px var(--gold);padding:7px}
+.mini .q svg{width:100%;height:100%}
+.mini .c{font-weight:700;font-size:12px;line-height:1.2}
+.mini .y{font:800 36px/1 "Bodoni Moda",serif;color:var(--gold)}
+.mini .t{font-size:11px;line-height:1.2;color:var(--mute)}
+.cap{font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+
+/* Zeitstrahl-Grafik */
+.tlfig{margin:18px 0 8px;background:#ffffff0a;border-radius:18px;padding:14px 10px 8px}
+.tlfig svg{width:100%;height:auto;display:block}
+
+/* Epochen */
+.eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px;margin:12px 0}
+.eras div{border-radius:12px;padding:10px 8px;text-align:center;background:#ffffff0d;border-top:3px solid var(--gold)}
+.eras b{display:block;font-size:14px}.eras span{font:600 15px/1.2 "Bodoni Moda",serif;color:var(--gold)}
+
+/* Joker */
+.jk{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--gold);color:var(--deep);align-items:center;justify-content:center;font:800 17px/1 "Bodoni Moda",serif;vertical-align:-8px;margin:0 2px;box-shadow:inset 0 0 0 2px #2a071233}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:14px 0}
+.jgrid div{background:#ffffff0d;border-radius:16px;padding:14px 16px}
+.jgrid .cost{display:flex;gap:2px;margin-bottom:6px}
+.jgrid div>b{display:block;font-size:17px;margin-bottom:2px}
+.jgrid p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}
+.tokens{display:none}
+
+/* Probleme */
+details{background:#ffffff0d;border-radius:14px;padding:0 16px;margin:8px 0}
+summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:48px;list-style-position:outside}
+details[open] summary{color:var(--gold)}
+details p{color:var(--mute);margin:0 0 14px}
+
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+
+a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:8px}
+
+/* ---------- Druck ---------- */
+@page{size:A4;margin:16mm 16mm 18mm}
+@media print{
+ :root{--ink:#2a0712;--mute:#5a3a42;--line:#2a071226;--bg2:#ead9c9;color-scheme:light}
+ body{background:#fff;font-size:10.5pt;line-height:1.5;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ b,strong{color:var(--deep)}
+ .wrap{max-width:none;padding:0}
+ .top,.noprint,footer .btn{display:none!important}
+ .hero{background:var(--bg);color:#f7efe4;border-radius:5mm;padding:12mm 10mm 9mm}
+ .hero p{color:#e6d2c4}
+ .kicker{color:#9a6a12}
+ .hero .kicker{color:var(--gold)}
+ h2{font-size:24pt}h3{font-size:14pt;margin-top:14pt}
+ a{color:var(--deep);text-decoration:none}
+ section{break-inside:auto;padding-top:6mm;margin-top:6mm}
+ section.pb{break-before:page;border-top:0;margin-top:0;padding-top:0}
+ .box,.kit div,.jgrid div,.toc a,details,.eras div,.tlfig{background:#f6eee6}
+ .box.gold{background:#fbf1dc;border-color:#d9a845}
+ .box.gold>b:first-child{color:#8a5a00}
+ .steps>li{padding-bottom:9pt;break-inside:avoid}
+ .steps>li::after{display:none}
+ .steps>li>b:first-child,h2,h3,.kicker{break-after:avoid}
+ p,li{orphans:3;widows:3}
+ .steps>li::before{width:28px;height:28px;font-size:14pt;line-height:28px}
+ .steps>li::after{left:13px;top:32px}
+ .steps>li{padding-left:42px}
+ .box,.kit,.jgrid div,.cards,.tlfig,.eras,details{break-inside:avoid}
+ .eras span{color:#8a5a00}
+ details{padding:0 10px;margin:4pt 0}
+ .tlfig{padding:4pt 10pt 0;margin:6pt 0}
+ .tlfig svg{width:48%;margin:0 auto}
+ details summary{padding:8px 0 4px;min-height:0;list-style:none}
+ details summary::-webkit-details-marker{display:none}
+ details p{margin-bottom:8px}
+ details:not([open])>*:not(summary){display:block}
+ .tlfig .lbl{fill:#2a0712}
+ .tlfig .axis{stroke:#2a071266}
+ .toc{display:none}
+ .tokens{display:block;break-before:page}
+ .tokens .sheet{display:grid;grid-template-columns:repeat(6,25mm);gap:4mm;justify-content:center;margin-top:6mm}
+ .tokens .t{width:25mm;height:25mm;border-radius:50%;background:radial-gradient(circle at 40% 35%,#f0c868,#e2b04a 55%,#b9862a);border:.3mm dashed #2a071266;
+  display:flex;align-items:center;justify-content:center;color:#2a0712;font:800 13pt/1 "Bodoni Moda",serif;flex-direction:column}
+ .tokens .t small{font:700 5pt/1 Figtree,sans-serif;letter-spacing:.15em;margin-top:1mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="top noprint">
+  <a class="btn" href="./">‹ Zur App</a>
+  <button class="btn gold" onclick="document.querySelectorAll('details').forEach(d=>d.open=true);window.print()">Drucken</button>
+</div>
+
+<header class="hero">
+  <svg class="rings" viewBox="0 0 300 300" aria-hidden="true">
+    <g fill="none">
+      <circle cx="150" cy="150" r="140" stroke="#e2b04a" stroke-opacity=".5" stroke-width="2"/>
+      <circle cx="150" cy="150" r="126" stroke="#f7efe4" stroke-opacity=".12" stroke-width="1.5"/>
+      <circle cx="150" cy="150" r="112" stroke="#f7efe4" stroke-opacity=".12" stroke-width="1.5"/>
+      <circle cx="150" cy="150" r="98" stroke="#e2b04a" stroke-opacity=".45" stroke-width="2"/>
+      <circle cx="150" cy="150" r="84" stroke="#f7efe4" stroke-opacity=".12" stroke-width="1.5"/>
+      <circle cx="150" cy="150" r="70" stroke="#f7efe4" stroke-opacity=".12" stroke-width="1.5"/>
+    </g>
+    <circle cx="150" cy="150" r="40" fill="#e2b04a"/><circle cx="150" cy="150" r="6" fill="#3d0b1c"/>
+  </svg>
+  <p class="kicker">Spielanleitung</p>
+  <h1>Klassik Hitster<em>Hören. Raten. Einordnen.</em></h1>
+  <p>Ein Musik-Zeitstrahl-Spiel für 2 bis 8 Personen: Ihr hört 20 Sekunden aus einem klassischen Werk und legt die Karte dort in euren Zeitstrahl, wo ihr das Entstehungsjahr vermutet. Von der Renaissance bis heute.</p>
+</header>
+
+<ul class="toc noprint">
+  <li><a href="#material"><span>1</span>Was ihr braucht</a></li>
+  <li><a href="#setup"><span>2</span>App einrichten</a></li>
+  <li><a href="#karten"><span>3</span>Karten drucken</a></li>
+  <li><a href="#regeln"><span>4</span>Spielregeln</a></li>
+  <li><a href="#digital"><span>5</span>Ohne Karten</a></li>
+  <li><a href="#hilfe"><span>6</span>Wenn's hakt</a></li>
+</ul>
+
+<!-- 1 MATERIAL -->
+<section id="material">
+  <p class="kicker">Teil 1</p>
+  <h2>Was ihr braucht</h2>
+  <div class="kit">
+    <div>
+      <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="12" y="6" width="32" height="44" rx="5" fill="#57142b" stroke="#e2b04a" stroke-width="2"/><rect x="19" y="14" width="18" height="18" rx="2" fill="#f7efe4"/><path d="M22 17h5v5h-5zM29 17h5v5h-5zM22 24h5v5h-5z" fill="#2a0712"/><circle cx="28" cy="41" r="3" fill="#e2b04a"/></svg>
+      <b>Die Spielkarten</b><span>vorne QR-Code, hinten Jahr, Komponist und Werk</span>
+    </div>
+    <div>
+      <svg viewBox="0 0 56 56" aria-hidden="true"><rect x="15" y="4" width="26" height="48" rx="6" fill="none" stroke="#e2b04a" stroke-width="2.5"/><rect x="19" y="10" width="18" height="34" rx="2" fill="#57142b"/><circle cx="28" cy="27" r="7" fill="#1b0409" stroke="#e2b04a" stroke-width="1.5"/><circle cx="28" cy="27" r="2" fill="#e2b04a"/></svg>
+      <b>Ein Handy</b><span>mit der App Klassik Hitster und der Spotify-App</span>
+    </div>
+    <div>
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="20" fill="#1db954" opacity=".9"/><path d="M17 23c8-3 16-2 23 2M18 29c7-2 13-1 19 2M19 35c5-1 10-1 15 2" stroke="#10120f" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      <b>Spotify Premium</b><span>auf dem Handy, mit dem gespielt wird</span>
+    </div>
+    <div>
+      <svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="22" cy="30" r="14" fill="#e2b04a"/><circle cx="34" cy="24" r="14" fill="#f0c868" stroke="#3d0b1c" stroke-width="2"/><text x="34" y="30" text-anchor="middle" font-family="Bodoni Moda,serif" font-weight="800" font-size="16" fill="#3d0b1c">J</text></svg>
+      <b>Joker-Marken</b><span>2 pro Person plus Vorrat. Münzen gehen auch, Marken zum Ausschneiden liegen dem Ausdruck bei</span>
+    </div>
+  </div>
+  <p class="mute small">Ein Bluetooth-Lautsprecher macht den Klang deutlich schöner. Einfach wie gewohnt mit dem Handy verbinden: die Musik läuft über die Spotify-App und damit über jeden Lautsprecher, den das Handy gerade nutzt.</p>
+</section>
+
+<!-- 2 SETUP -->
+<section id="setup" class="pb">
+  <p class="kicker">Teil 2 · einmalig</p>
+  <h2>App einrichten</h2>
+  <p class="mute">Klassik Hitster ist eine Web-App. Ihr braucht keinen App Store: die App liegt im Internet und wird wie eine echte App auf den Home-Bildschirm gelegt.</p>
+
+  <ol class="steps">
+    <li><b>Spotify-Konto freischalten lassen</b>
+      <p>Die App darf Spotify nur für eingetragene Konten steuern. Wer spielen möchte, schickt Alexandra die E-Mail-Adresse des eigenen Spotify-Kontos. Sie trägt sie im Spotify-Entwicklerbereich unter <span class="tag">User Management</span> ein (höchstens 5 Konten). Das Konto braucht <b>Premium</b>.</p></li>
+    <li><b>App in Safari öffnen</b>
+      <p>Auf dem iPhone in <b>Safari</b> diese Adresse aufrufen:<br><code>alexandra-marquardt.github.io/zeitklang</code></p></li>
+    <li><b>Zum Home-Bildschirm hinzufügen</b>
+      <p>Unten auf das Teilen-Symbol tippen <svg width="18" height="20" viewBox="0 0 18 22" aria-label="Teilen-Symbol" style="vertical-align:-4px"><path d="M9 1v13M4.5 5.5 9 1l4.5 4.5M5 9H2v12h14V9h-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>, dann <span class="tag">Zum Home-Bildschirm</span> und <span class="tag">Hinzufügen</span>. Ab jetzt startet ihr Klassik Hitster über das neue Symbol, ohne Adressleiste und bildschirmfüllend.</p></li>
+    <li><b>Spotify verbinden</b>
+      <p>Klassik Hitster <b>über das Symbol auf dem Home-Bildschirm</b> öffnen und unten auf <span class="tag">Mit Spotify verbinden</span> tippen. Mit dem freigeschalteten Konto anmelden und zustimmen. Danach steht dort „Spotify verbunden“.</p></li>
+    <li><b>Spotify einmal aufwecken</b>
+      <p>Vor jeder Spielrunde kurz die <b>Spotify-App</b> öffnen, irgendetwas abspielen, pausieren und zurück zu Klassik Hitster wechseln. So weiß Spotify, auf welchem Gerät die Musik laufen soll.</p></li>
+    <li><b>Kamera erlauben</b>
+      <p>Beim ersten Tippen auf <span class="tag g">Karte scannen</span> fragt das iPhone nach der Kamera. Mit <span class="tag">Erlauben</span> bestätigen.</p></li>
+  </ol>
+
+  <div class="box gold">
+    <b>Wichtig fürs iPhone</b>
+    <p>Safari und die App auf dem Home-Bildschirm merken sich Anmeldungen getrennt. Verbindet Spotify deshalb in der App vom Home-Bildschirm aus und spielt auch dort. Wer stattdessen mit der normalen Kamera-App scannt, landet in Safari und muss sich dort ein zweites Mal mit Spotify verbinden.</p>
+  </div>
+</section>
+
+<!-- 3 KARTEN -->
+<section id="karten" class="pb">
+  <p class="kicker">Teil 3 · einmalig</p>
+  <h2>Karten drucken</h2>
+  <div class="cards" aria-hidden="true">
+    <div>
+      <div class="mini"><div class="q"><svg viewBox="0 0 7 7" shape-rendering="crispEdges"><path fill="#2a0712" d="M0 0h3v3h-3zM4 0h3v3h-3zM0 4h3v3h-3zM1 1h1v1h-1zM5 1h1v1h-1zM1 5h1v1h-1zM4 4h1v1h-1zM5 5h2v1h-2zM4 6h1v1h-1z"/><path fill="#f7efe4" d="M1 1h1v1h-1zM5 1h1v1h-1zM1 5h1v1h-1z"/></svg></div></div>
+      <div class="cap">Vorderseite: QR-Code</div>
+    </div>
+    <div>
+      <div class="mini"><div class="c">Johann Sebastian Bach</div><div class="y">1721</div><div class="t">Brandenburgisches Konzert Nr. 3</div></div>
+      <div class="cap">Rückseite: die Lösung</div>
+    </div>
+  </div>
+  <ol class="steps">
+    <li><b>Druckseite öffnen</b>
+      <p>Am besten am Computer: in der App auf <span class="tag">Karten drucken</span> tippen oder <code>alexandra-marquardt.github.io/zeitklang/karten.html</code> öffnen. Dort sind alle Karten fertig angeordnet, 12 Stück pro A4-Blatt.</p></li>
+    <li><b>Richtig einstellen</b>
+      <p>Auf <span class="tag">Drucken</span> klicken und im Druckdialog wählen: <b>beidseitig</b>, <b>Wenden an der langen Kante</b>, Skalierung <b>100 %</b>, Ränder <b>keine</b> und <b>Hintergrundgrafiken an</b>. Die Rückseiten sind schon passend gespiegelt.</p></li>
+    <li><b>Erst ein Probeblatt</b>
+      <p>Druckt nur die Seiten 1 bis 2 und haltet das Blatt gegen das Licht. Sitzen Vorder- und Rückseite übereinander, kann der Rest folgen. Bei rund 560 Karten sind das gut 90 Seiten mit viel Farbe; ein Copyshop ist oft günstiger als der eigene Drucker.</p></li>
+    <li><b>Papier und Schneiden</b>
+      <p>Dickes Papier ab 200 g/m² fühlt sich wie echte Karten an. Entlang der feinen gestrichelten Linien schneiden; mit Schneidemaschine oder Cutter und Lineal geht es am schnellsten. Jede Karte ist 6 × 6,7 cm groß.</p></li>
+  </ol>
+  <p class="mute small">Die QR-Codes enthalten nur einen Kurzcode für das Werk. Wenn später andere Aufnahmen hinterlegt werden, bleiben die gedruckten Karten gültig.</p>
+</section>
+
+<!-- 4 REGELN -->
+<section id="regeln" class="pb">
+  <p class="kicker">Teil 4</p>
+  <h2>Spielregeln</h2>
+  <div class="box gold">
+    <b>Ziel des Spiels</b>
+    <p>Wer als Erstes <b>10 Karten</b> in der richtigen zeitlichen Reihenfolge vor sich liegen hat, gewinnt.</p>
+  </div>
+
+  <h3>Vorbereitung</h3>
+  <ul>
+    <li>Mischt die Karten und legt sie als Stapel mit dem QR-Code nach oben in die Mitte.</li>
+    <li>Jede Person nimmt eine Karte, dreht sie um und legt sie mit der Jahreszahl nach oben vor sich. Das ist der Anfang des eigenen Zeitstrahls.</li>
+    <li>Alle bekommen <span class="jk">J</span><span class="jk">J</span> zwei Joker-Marken. Der Rest liegt als Vorrat bereit.</li>
+    <li>Wer zuletzt in einem Konzert war, beginnt. Danach geht es im Uhrzeigersinn weiter, und das Handy wandert mit.</li>
+  </ul>
+
+  <h3>Ein Zug</h3>
+  <ol class="steps">
+    <li><b>Ziehen und scannen</b>
+      <p>Oberste Karte vom Stapel nehmen, ohne auf die Rückseite zu schauen. In der App <span class="tag g">Karte scannen</span> tippen und den QR-Code in den goldenen Rahmen halten.</p></li>
+    <li><b>Zuhören</b>
+      <p>Die Musik startet direkt an einer markanten Stelle und läuft 20 Sekunden. Mit <span class="tag">Ausschnitt nochmal hören</span> geht es von vorn los, so oft ihr möchtet.</p></li>
+    <li><b>Einordnen</b>
+      <p>Die Karte mit dem QR-Code nach oben in den eigenen Zeitstrahl legen: vor die früheste Karte, hinter die späteste oder in eine Lücke dazwischen. Links liegt das Frühe, rechts das Späte.</p></li>
+    <li><b>Mitraten, wer möchte</b>
+      <p>Bevor umgedreht wird, darf die Person am Zug Komponist und Werk nennen. Die anderen dürfen jetzt mit einem Joker widersprechen (siehe unten).</p></li>
+    <li><b>Umdrehen</b>
+      <p>Karte umdrehen. Passt das Jahr zwischen die Nachbarn, bleibt sie liegen. Wenn nicht, kommt sie aus dem Spiel. Dann tippt ihr auf <span class="tag">Nächste Karte scannen</span> und gebt das Handy weiter.</p></li>
+  </ol>
+
+  <div class="tlfig" aria-label="Beispiel: Zeitstrahl mit 1685, 1788 und 1874. Ein Werk von 1830 gehört zwischen 1788 und 1874.">
+    <svg viewBox="0 0 640 210" role="img">
+      <line class="axis" x1="20" y1="168" x2="620" y2="168" stroke="#ffffff55" stroke-width="2"/>
+      <path d="M612 162 620 168 612 174" fill="none" stroke="#ffffff55" stroke-width="2"/>
+      <text class="lbl" x="22" y="196" font-family="Figtree,sans-serif" font-size="14" fill="#dcc6b8">früher</text>
+      <text class="lbl" x="618" y="196" text-anchor="end" font-family="Figtree,sans-serif" font-size="14" fill="#dcc6b8">später</text>
+      <g font-family="Bodoni Moda,serif" font-weight="800" text-anchor="middle">
+        <g transform="translate(40 34)"><rect width="104" height="116" rx="10" fill="#4a1222"/><text x="52" y="72" font-size="34" fill="#e2b04a">1685</text></g>
+        <g transform="translate(172 34)"><rect width="104" height="116" rx="10" fill="#4a1222"/><text x="52" y="72" font-size="34" fill="#e2b04a">1788</text></g>
+        <g transform="translate(306 18)"><rect width="104" height="116" rx="10" fill="none" stroke="#e2b04a" stroke-width="3" stroke-dasharray="8 6"/><text x="52" y="58" font-size="30" fill="#e2b04a">?</text><text x="52" y="92" font-family="Figtree,sans-serif" font-weight="700" font-size="13" fill="#e2b04a">neue Karte</text></g>
+        <g transform="translate(440 34)"><rect width="104" height="116" rx="10" fill="#4a1222"/><text x="52" y="72" font-size="34" fill="#e2b04a">1874</text></g>
+      </g>
+      <path d="M358 140 v18" stroke="#e2b04a" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="358" cy="168" r="6" fill="#e2b04a"/>
+    </svg>
+    <p class="cap" style="margin:0 0 6px">Liegen schon 1685, 1788 und 1874 da, gehört ein Werk von 1830 in die Lücke zwischen 1788 und 1874.</p>
+  </div>
+
+  <h3>Was als richtig zählt</h3>
+  <ul>
+    <li><b>Gleiches Jahr:</b> Hat die neue Karte dasselbe Jahr wie eine Nachbarkarte, ist sie auf beiden Seiten richtig.</li>
+    <li><b>„um“:</b> Bei unsicherer Datierung steht „um“ vor der Jahreszahl. Gewertet wird die Zahl, so wie sie dasteht.</li>
+    <li><b>Welches Jahr?</b> Bei Konzerten, Sinfonien, Kammermusik und Liedern gilt die Fertigstellung, bei Opern und Balletten die Uraufführung. Bei Renaissance-Werken ist es oft das Jahr des ersten Drucks.</li>
+    <li><b>Komponist und Werk</b> gelten als richtig genannt, wenn das Werk klar erkennbar ist, zum Beispiel „Vivaldi, Vier Jahreszeiten“. Der genaue Satz muss nicht stimmen.</li>
+  </ul>
+
+  <h3>Joker</h3>
+  <p class="mute">Joker bekommt, wer <b>vor dem Umdrehen</b> Komponist und Werk richtig nennt: eine Marke aus dem Vorrat, egal ob die Karte danach richtig liegt. Mehr als 5 Joker darf niemand haben.</p>
+  <div class="jgrid">
+    <div><span class="cost"><span class="jk">J</span></span><b>Überspringen</b><p>Ein Werk ist euch völlig fremd? Joker abgeben, Karte unter den Stapel legen und neu ziehen.</p></div>
+    <div><span class="cost"><span class="jk">J</span></span><b>Widersprechen</b><p>Ihr glaubt, die Karte einer anderen Person liegt falsch? Joker in die Mitte legen und zeigen, wo sie in <b>eurem</b> Zeitstrahl hingehört. Liegt die andere Person falsch und ihr richtig, wandert die Karte zu euch. Wer zuerst widerspricht, ist dran.</p></div>
+    <div><span class="cost"><span class="jk">J</span><span class="jk">J</span><span class="jk">J</span></span><b>Eintauschen</b><p>Drei Joker abgeben, eine Karte ziehen, umdrehen und direkt an die richtige Stelle des eigenen Zeitstrahls legen. Ohne Raten, ohne Risiko.</p></div>
+  </div>
+
+  <h3>Spielende</h3>
+  <p class="mute">Sobald jemand die zehnte Karte richtig in den eigenen Zeitstrahl gelegt hat, ist das Spiel vorbei und diese Person gewinnt.</p>
+
+  <h3>Kleine Orientierung</h3>
+  <p class="mute small">Grobe Epochen der Musikgeschichte. Die Grenzen sind fließend, als Gedächtnisstütze helfen sie trotzdem.</p>
+  <div class="eras">
+    <div><b>Renaissance</b><span>ca. 1430–1600</span></div>
+    <div><b>Barock</b><span>1600–1750</span></div>
+    <div><b>Klassik</b><span>1750–1820</span></div>
+    <div><b>Romantik</b><span>1820–1900</span></div>
+    <div><b>Impressionismus</b><span>1890–1920</span></div>
+    <div><b>20./21. Jh.</b><span>ab 1900</span></div>
+  </div>
+
+  <h3>Varianten</h3>
+  <ul>
+    <li><b>Kurze Runde:</b> Wer zuerst 6 Karten hat, gewinnt. Gut für einen Abend unter der Woche.</li>
+    <li><b>Für Kenner:</b> Eine Karte bleibt nur liegen, wenn auch der Komponist richtig genannt wurde.</li>
+    <li><b>Im Team:</b> Zu zweit einen gemeinsamen Zeitstrahl bauen und sich vor dem Hinlegen beraten.</li>
+    <li><b>Ohne Wertung:</b> Einfach reihum hören, raten, umdrehen und erzählen, was ihr über das Werk wisst.</li>
+  </ul>
+</section>
+
+<!-- 5 DIGITAL -->
+<section id="digital">
+  <p class="kicker">Teil 5</p>
+  <h2>Ohne Karten spielen</h2>
+  <p class="mute">Keine Karten zur Hand? Die App kann das Spiel auch selbst führen. Ein Handy wird reihum weitergereicht.</p>
+  <ol class="steps">
+    <li><b>Starten</b><p>Auf der Startseite <span class="tag">Ohne Karten spielen</span> wählen, Namen eintragen (1 bis 8 Personen) und mit dem Regler festlegen, wie viele Werke zum Sieg nötig sind (4 bis 15).</p></li>
+    <li><b>Hören und tippen</b><p>Die Musik startet von selbst. Wer dran ist, tippt im eigenen Zeitstrahl auf die Lücke, in die das Werk gehört: <span class="tag">davor</span>, <span class="tag">hier dazwischen</span> oder <span class="tag">danach</span>.</p></li>
+    <li><b>Auflösung</b><p>Die App zeigt sofort, ob es stimmt. Wer Komponist und Werk vorher richtig genannt hat, tippt auf <span class="tag">+1 Joker</span>. Ein Joker kann vor dem Tippen eingesetzt werden, um das Werk zu überspringen. Dann <span class="tag g">Weitergeben</span>.</p></li>
+  </ol>
+</section>
+
+<!-- 6 HILFE -->
+<section id="hilfe">
+  <p class="kicker">Teil 6</p>
+  <h2>Wenn's hakt</h2>
+  <details><summary>„Spotify-App öffnen, kurz irgendetwas abspielen …“</summary>
+    <p>Spotify findet gerade kein aktives Gerät. Spotify-App öffnen, ein beliebiges Lied kurz abspielen und pausieren, zurück zu Klassik Hitster wechseln und erneut auf Abspielen tippen.</p></details>
+  <details><summary>„Bitte zuerst mit Spotify verbinden“</summary>
+    <p>Auf der Startseite <span class="tag">Mit Spotify verbinden</span> tippen. Auf dem iPhone in der App vom Home-Bildschirm, nicht in Safari.</p></details>
+  <details><summary>„Spotify verweigert das Abspielen“</summary>
+    <p>Das Konto hat kein Premium oder ist noch nicht freigeschaltet. Alexandra muss die E-Mail-Adresse im Spotify-Entwicklerbereich unter User Management eintragen.</p></details>
+  <details><summary>Die Kamera bleibt schwarz</summary>
+    <p>Der Kamerazugriff wurde abgelehnt. In den iPhone-Einstellungen unter Safari bei „Kamera“ auf Fragen oder Erlauben stellen und die App neu öffnen. Notlösung: Karte mit der normalen Kamera-App scannen (dann aber Spotify auch in Safari verbinden).</p></details>
+  <details><summary>„Diese Karte gehört nicht zu Klassik Hitster“</summary>
+    <p>Der gescannte QR-Code stammt nicht aus diesem Spiel, oder die Kamera hat einen anderen Code im Bild erwischt. Karte näher halten, nur einen Code im Rahmen.</p></details>
+  <details><summary>Man hört nichts</summary>
+    <p>Die Musik kommt aus der Spotify-App. Lautstärke am Handy prüfen und schauen, ob Spotify gerade an einen anderen Lautsprecher oder Computer verbunden ist.</p></details>
+  <details><summary>Jemand hat aus Versehen auf die Lösung geschaut</summary>
+    <p>Karte unter den Stapel und neu ziehen. Für Streitfälle gibt es in der App <span class="tag">Lösung im Handy zeigen</span>.</p></details>
+</section>
+
+<!-- Druck: Joker-Marken -->
+<section class="tokens" aria-hidden="true">
+  <p class="kicker">Zum Ausschneiden</p>
+  <h2>Joker-Marken</h2>
+  <p class="mute">Auf festes Papier drucken und ausschneiden. 2 pro Person zum Start, der Rest ist Vorrat.</p>
+  <div class="sheet" id="sheet"></div>
+</section>
+
+<footer class="noprint">
+  <span class="mute small">Klassik Hitster · nur für den privaten Gebrauch</span>
+  <a class="btn" href="./">Zur App</a>
+</footer>
+
+</div>
+<script>
+document.getElementById("sheet").innerHTML = '<div class="t">J<small>JOKER</small></div>'.repeat(42);
+window.addEventListener("beforeprint", () => document.querySelectorAll("details").forEach(d => d.open = true));
+</script>
+</body>
+</html>
