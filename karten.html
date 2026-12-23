@@ -18,25 +18,22 @@ body{margin:0;font-family:Figtree,system-ui,sans-serif;background:#ece4da;color:
 .c{width:60mm;height:67mm;border:.2mm dashed #bbb;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5mm;overflow:hidden;position:relative}
 .c>*{position:relative}
 .c>svg.bg{position:absolute;inset:0;width:100%;height:100%}
-.front{background:radial-gradient(circle at 50% 50%,#7a2a3a 0,#4a1222 45%,#2a0712 100%);color:#f7efe4;gap:2.6mm}
-.front .qr{background:#f7efe4;padding:2.4mm;border-radius:3.5mm;width:37mm;height:37mm;box-shadow:0 0 0 .7mm var(--ac),0 0 0 1.4mm #2a0712aa}
+.front{background:#fff}
+.front .qr{background:#fff;padding:2.4mm;border-radius:3.5mm;width:37mm;height:37mm;box-shadow:0 0 0 .7mm #c8952f}
 .front .qr svg{width:100%;height:100%;display:block}
-.front .brand{display:flex;align-items:center;gap:1.6mm;font:800 4.6mm/1 "Bodoni Moda",serif;letter-spacing:.02em}
-.front .brand svg{height:6.4mm;width:auto}
-.back{color:#f7efe4;gap:1.4mm;background:radial-gradient(circle at 50% 45%,#6a2232 0,#4a1222 50%,#2a0712 100%)}
-.back .ep{font-size:2.4mm;letter-spacing:.18em;text-transform:uppercase;font-weight:700;opacity:.85}
+.back{background:#fff;color:#4a1222;gap:1.4mm}
 .back .comp{font-weight:700;font-size:3.6mm;line-height:1.2}
-.back .year{font:800 16mm/1 "Bodoni Moda",serif;color:#e2b04a}
-.back .year small{font-size:5mm;display:block;margin-bottom:-1mm}
+.back .year{font:800 16mm/1 "Bodoni Moda",serif;color:#b98524;-webkit-text-stroke:.12mm #b98524}
+.back .year small{-webkit-text-stroke:0;font-size:5mm;display:block;margin-bottom:-1mm}
 .back .title{font-size:3.3mm;line-height:1.25}
-.back .perf{font-size:2.5mm;opacity:.75;line-height:1.2;margin-top:1mm}
+.back .perf{font-size:2.5mm;opacity:.8;line-height:1.2;margin-top:1mm}
 @media print{.ui{display:none}.page{margin:0}body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 </style>
 </head>
 <body>
 <div class="ui">
   <h1>Karten drucken</h1>
-  <p>Jede Karte hat vorne einen QR-Code und hinten Jahr, Komponist und Werk. Drucke beidseitig auf A4 mit <b>Wenden an der langen Kante</b>, am besten auf dickem Papier (ab 200 g/m²). Die Rückseiten sind schon gespiegelt angeordnet.</p>
+  <p>Jede Karte hat vorne einen QR-Code und hinten Jahr, Komponist und Werk. Drucke beidseitig auf A4 mit <b>Wenden an der langen Kante</b>, am besten auf dickem Papier (ab 200 g/m²), damit die Jahreszahl nicht durchscheint. Die Rückseiten sind schon gespiegelt angeordnet.</p>
   <p>Adresse der App, die in den QR-Codes steht:</p>
   <p><input id="base" aria-label="Adresse der App"></p>
   <p><label><input type="checkbox" id="onlySp" checked> Nur Werke mit Spotify-Track</label></p>
@@ -57,21 +54,21 @@ const base = document.getElementById("base");
 base.value = new URL("./", location.href).href;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 function qrSvg(text) { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
-const ACC = ["#e2b04a"];
-const CLEF = `<svg viewBox="4 4 50 150"><path d="M22 140 C20 152 40 154 39 138 L 30 30 C 28 12 42 8 40 26 C 38 44 14 60 12 84 C 10 108 30 120 46 110 C 60 100 54 76 36 78 C 22 80 22 98 34 102" fill="none" stroke="#e2b04a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="141" r="7" fill="#e2b04a"/></svg>`;
+// Tintensparend: weißer Grund, nur Linien, Noten und Schrift in Bordeaux und Gold
+const GOLD = "#c8952f", BORDEAUX = "#6a2232";
 function hsh(s){let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x;}
-function frontBg(ac, k) {
+function frontBg(k) {
   let r = "";
-  for (let i = 0; i < 10; i++) r += `<circle cx="300" cy="335" r="${200 + i * 15}" fill="none" stroke="${i % 3 === 0 ? ac : "#f7efe4"}" stroke-opacity="${i % 3 === 0 ? .55 : .13}" stroke-width="${i % 3 === 0 ? 3 : 2}"/>`;
-  const n = (x, y, c, down) => `<g fill="${c}" opacity=".8" transform="translate(${x} ${y - (down ? 26 : 0)})"><ellipse cx="0" cy="0" rx="11" ry="8" transform="rotate(-22)"/>${down ? `<rect x="-11.5" y="0" width="3.5" height="52"/><path d="M-8 52 C-6.5 38 10.5 36 4.5 16 C7.5 32 -3.5 36 -8 44Z"/>` : `<rect x="8" y="-52" width="3.5" height="52"/><path d="M11.5 -52 C13 -38 30 -36 24 -16 C27 -32 16 -36 11.5 -44Z"/>`}</g>`;
+  for (let i = 0; i < 10; i++) r += `<circle cx="300" cy="335" r="${200 + i * 15}" fill="none" stroke="${i % 3 === 0 ? GOLD : BORDEAUX}" stroke-opacity="${i % 3 === 0 ? .8 : .3}" stroke-width="${i % 3 === 0 ? 2.5 : 1.5}"/>`;
+  const n = (x, y, c, down) => `<g fill="${c}" transform="translate(${x} ${y - (down ? 26 : 0)})"><ellipse cx="0" cy="0" rx="11" ry="8" transform="rotate(-22)"/>${down ? `<rect x="-11.5" y="0" width="3.5" height="52"/><path d="M-8 52 C-6.5 38 10.5 36 4.5 16 C7.5 32 -3.5 36 -8 44Z"/>` : `<rect x="8" y="-52" width="3.5" height="52"/><path d="M11.5 -52 C13 -38 30 -36 24 -16 C27 -32 16 -36 11.5 -44Z"/>`}</g>`;
   const pos = [[60,90],[548,610],[548,92],[56,612]][k % 4];
   const pos2 = [[548,610],[60,90],[56,612],[548,92]][k % 4];
-  return `<svg class="bg" viewBox="0 0 600 670" preserveAspectRatio="xMidYMid slice">${r}${n(pos[0],pos[1],ac,0)}${n(pos2[0],pos2[1],"#f7efe4",1)}</svg>`;
+  return `<svg class="bg" viewBox="0 0 600 670" preserveAspectRatio="xMidYMid slice">${r}${n(pos[0],pos[1],GOLD,0)}${n(pos2[0],pos2[1],BORDEAUX,1)}</svg>`;
 }
 function backBg() {
-  let l = ""; for (let i = 0; i < 5; i++) l += `<line x1="0" x2="600" y1="${560 + i * 14}" y2="${560 + i * 14}" stroke="#f7efe4" stroke-opacity=".18" stroke-width="2"/>`;
-  for (let i = 0; i < 5; i++) l += `<line x1="0" x2="600" y1="${50 + i * 14}" y2="${50 + i * 14}" stroke="#f7efe4" stroke-opacity=".18" stroke-width="2"/>`;
-  return `<svg class="bg" viewBox="0 0 600 670" preserveAspectRatio="none"><defs><radialGradient id="bgl" cx="50%" cy="45%" r="65%"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient></defs><rect width="600" height="670" fill="url(#bgl)"/>${l}</svg>`;
+  let l = ""; for (let i = 0; i < 5; i++) l += `<line x1="0" x2="600" y1="${560 + i * 14}" y2="${560 + i * 14}" stroke="${BORDEAUX}" stroke-opacity=".35" stroke-width="1.5"/>`;
+  for (let i = 0; i < 5; i++) l += `<line x1="0" x2="600" y1="${50 + i * 14}" y2="${50 + i * 14}" stroke="${BORDEAUX}" stroke-opacity=".35" stroke-width="1.5"/>`;
+  return `<svg class="bg" viewBox="0 0 600 670" preserveAspectRatio="none">${l}</svg>`;
 }
 function render() {
   const url = base.value.trim();
@@ -79,11 +76,11 @@ function render() {
   const per = 12, out = [];
   for (let i = 0; i < W.length; i += per) {
     const set = W.slice(i, i + per);
-    out.push(`<div class="page">${set.map(w => { const h = hsh(w.code), ac = ACC[h % ACC.length]; return `<div class="c front" style="--ac:${ac}">${frontBg(ac, h >>> 3)}<div class="qr">${qrSvg(url + "#c=" + w.code)}</div></div>`; }).join("")}</div>`);
+    out.push(`<div class="page">${set.map(w => { return `<div class="c front">${frontBg(hsh(w.code) >>> 3)}<div class="qr">${qrSvg(url + "#c=" + w.code)}</div></div>`; }).join("")}</div>`);
     // Rückseite: jede Reihe gespiegelt (Wenden an der langen Kante)
     const backs = [];
     for (let r = 0; r < 4; r++) { const row = []; for (let c = 0; c < 3; c++) row.push(set[r * 3 + c]); row.reverse().forEach(w => backs.push(w)); }
-    out.push(`<div class="page">${backs.map(w => w ? `<div class="c back" >${backBg()}<div class="comp">${esc(w.composer)}</div><div class="year">${w.approx ? "<small>um</small>" : ""}${w.year}</div><div class="title">${esc(w.title)}</div>${w.performer ? `<div class="perf">${esc(w.performer)}</div>` : ""}</div>` : `<div class="c" style="border-color:transparent"></div>`).join("")}</div>`);
+    out.push(`<div class="page">${backs.map(w => w ? `<div class="c back">${backBg()}<div class="comp">${esc(w.composer)}</div><div class="year">${w.approx ? "<small>um</small>" : ""}${w.year}</div><div class="title">${esc(w.title)}</div>${w.performer ? `<div class="perf">${esc(w.performer)}</div>` : ""}</div>` : `<div class="c" style="border-color:transparent"></div>`).join("")}</div>`);
   }
   document.getElementById("pages").innerHTML = out.join("");
   document.getElementById("info").textContent = `${W.length} Karten auf ${Math.ceil(W.length / per) * 2} Seiten.`;
