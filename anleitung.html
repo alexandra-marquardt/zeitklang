@@ -96,6 +96,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:#ffffff
 .jgrid div>b{display:block;font-size:17px;margin-bottom:2px}
 .jgrid p{margin:0;color:var(--mute);font-size:15px;line-height:1.45}
 .tokens{display:none}
+.printonly{display:none}
 
 /* Probleme */
 details{background:#ffffff0d;border-radius:14px;padding:0 16px;margin:8px 0}
@@ -130,7 +131,8 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
  .steps>li::after{display:none}
  .steps>li>b:first-child,h2,h3,.kicker{break-after:avoid}
  p,li{orphans:3;widows:3}
- .steps>li::before{width:28px;height:28px;font-size:14pt;line-height:28px}
+ .steps>li::before{width:28px;height:28px;font-size:14pt;line-height:28px;top:0}
+ section:not(.tokens) .kicker{display:none}
  .steps>li::after{left:13px;top:32px}
  .steps>li{padding-left:42px}
  .box,.kit,.jgrid div,.cards,.tlfig,.eras,details{break-inside:avoid}
@@ -145,6 +147,27 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
  .tlfig .lbl{fill:#2a0712}
  .tlfig .axis{stroke:#2a071266}
  .toc{display:none}
+
+ .printonly{display:block;margin-top:10pt;border-top:1px solid var(--line);padding-top:6pt}
+ body{font-size:10pt;line-height:1.45}
+ .hero{background:#fff;color:var(--deep);border:.5mm solid #c8952f;padding:7mm 9mm 6mm}
+ .hero h1{font-size:34pt}.hero p{color:var(--mute);margin-top:6pt}
+ .hero svg.rings{width:46mm;height:46mm;right:-12mm;top:-12mm}
+ .hero svg.rings circle[fill="#e2b04a"]{fill:#fff;stroke:#c8952f;stroke-width:3}
+ .hero svg.rings circle[fill="#3d0b1c"]{fill:#c8952f}
+ .kicker{margin-bottom:2pt}
+ h2{font-size:20pt}h3{font-size:13pt;margin:10pt 0 4pt}
+ section{padding-top:4mm;margin-top:4mm}
+ .kit{gap:6px;margin:8pt 0}.kit div{padding:6pt}.kit svg{width:34px;height:34px}
+ .steps{margin:6pt 0}.steps>li{padding-bottom:4pt}
+ .steps p{margin-top:1pt}
+ .hero p{max-width:none}
+ .box{padding:8pt 10pt;margin:8pt 0}
+ .jgrid{gap:6px;margin:8pt 0}.jgrid div{padding:7pt 9pt}
+ .eras{grid-template-columns:repeat(6,1fr);gap:4px}
+ .eras div{padding:5pt 2pt}.eras b{font-size:7.5pt;overflow-wrap:anywhere;hyphens:auto}.eras span{font-size:8.5pt}
+ .tlfig rect[fill="#4a1222"]{fill:#fff;stroke:#c8952f;stroke-width:2}
+ .tlfig text[fill="#e2b04a"]{fill:#b98524}
  .tokens{display:block;break-before:page}
  .tokens .sheet{display:grid;grid-template-columns:repeat(6,25mm);gap:4mm;justify-content:center;margin-top:6mm}
  .tokens .t{width:25mm;height:25mm;display:block}
@@ -208,14 +231,14 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
       <b>Token</b><span>2 pro Person plus Vorrat. Münzen gehen auch, Token zum Ausschneiden liegen dem Ausdruck bei</span>
     </div>
   </div>
-  <p class="mute small">Ein Bluetooth-Lautsprecher macht den Klang deutlich schöner. Einfach wie gewohnt mit dem Handy verbinden: die Musik läuft über die Spotify-App und damit über jeden Lautsprecher, den das Handy gerade nutzt.</p>
+  <p class="mute small noprint">Ein Bluetooth-Lautsprecher macht den Klang deutlich schöner. Einfach wie gewohnt mit dem Handy verbinden: die Musik läuft über die Spotify-App und damit über jeden Lautsprecher, den das Handy gerade nutzt.</p>
 </section>
 
 <!-- 2 SETUP -->
-<section id="setup" class="pb">
+<section id="setup">
   <p class="kicker">Teil 2 · einmalig</p>
   <h2>App einrichten</h2>
-  <p class="mute">Klassik Hitster ist eine Web-App. Ihr braucht keinen App Store: die App liegt im Internet und wird wie eine echte App auf den Home-Bildschirm gelegt.</p>
+  <p class="mute noprint">Klassik Hitster ist eine Web-App. Ihr braucht keinen App Store: die App liegt im Internet und wird wie eine echte App auf den Home-Bildschirm gelegt.</p>
 
   <ol class="steps">
     <li><b>Spotify-Konto freischalten lassen</b>
@@ -239,7 +262,7 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
 </section>
 
 <!-- 3 KARTEN -->
-<section id="karten" class="pb">
+<section id="karten" class="noprint">
   <p class="kicker">Teil 3 · einmalig</p>
   <h2>Karten drucken</h2>
   <div class="cards" aria-hidden="true">
@@ -266,7 +289,7 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
 </section>
 
 <!-- 4 REGELN -->
-<section id="regeln" class="pb">
+<section id="regeln">
   <p class="kicker">Teil 4</p>
   <h2>Spielregeln</h2>
   <div class="box gold">
@@ -334,7 +357,7 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
   <p class="mute">Sobald jemand die zehnte Karte richtig in den eigenen Zeitstrahl gelegt hat, ist das Spiel vorbei und diese Person gewinnt.</p>
 
   <h3>Kleine Orientierung</h3>
-  <p class="mute small">Grobe Epochen der Musikgeschichte. Die Grenzen sind fließend, als Gedächtnisstütze helfen sie trotzdem.</p>
+  <p class="mute small noprint">Grobe Epochen der Musikgeschichte. Die Grenzen sind fließend, als Gedächtnisstütze helfen sie trotzdem.</p>
   <div class="eras">
     <div><b>Renaissance</b><span>ca. 1430–1600</span></div>
     <div><b>Barock</b><span>1600–1750</span></div>
@@ -349,12 +372,12 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
     <li><b>Kurze Runde:</b> Wer zuerst 6 Karten hat, gewinnt. Gut für einen Abend unter der Woche.</li>
     <li><b>Für Kenner:</b> Eine Karte bleibt nur liegen, wenn auch der Komponist richtig genannt wurde.</li>
     <li><b>Im Team:</b> Zu zweit einen gemeinsamen Zeitstrahl bauen und sich vor dem Hinlegen beraten.</li>
-    <li><b>Ohne Wertung:</b> Einfach reihum hören, raten, umdrehen und erzählen, was ihr über das Werk wisst.</li>
+    <li class="noprint"><b>Ohne Wertung:</b> Einfach reihum hören, raten, umdrehen und erzählen, was ihr über das Werk wisst.</li>
   </ul>
 </section>
 
 <!-- 5 DIGITAL -->
-<section id="digital">
+<section id="digital" class="noprint">
   <p class="kicker">Teil 5</p>
   <h2>Ohne Karten spielen</h2>
   <p class="mute">Keine Karten zur Hand? Die App kann das Spiel auch selbst führen. Ein Handy wird reihum weitergereicht.</p>
@@ -366,7 +389,7 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
 </section>
 
 <!-- 6 HILFE -->
-<section id="hilfe">
+<section id="hilfe" class="noprint">
   <p class="kicker">Teil 6</p>
   <h2>Wenn's hakt</h2>
   <details><summary>„Spotify-App öffnen, kurz irgendetwas abspielen …“</summary>
@@ -384,6 +407,8 @@ a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(-
   <details><summary>Jemand hat aus Versehen auf die Lösung geschaut</summary>
     <p>Karte unter den Stapel und neu ziehen. Für Streitfälle gibt es in der App <span class="tag">Lösung im Handy zeigen</span>.</p></details>
 </section>
+
+<p class="printonly small mute">Karten drucken, Spiel ohne Karten und Hilfe bei Problemen: in der App unter „Anleitung“.</p>
 
 <!-- Druck: Token -->
 <section class="tokens" aria-hidden="true">
