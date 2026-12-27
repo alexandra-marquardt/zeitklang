@@ -168,6 +168,7 @@ code{overflow-wrap:anywhere;color:var(--ink)}summary{cursor:pointer;min-height:3
   </div>
   <button id="bRestart">Ausschnitt nochmal hören</button>
   <p class="msg bad small" id="playMsg" style="margin:0"></p>
+  <a class="btn" id="openSp" href="spotify:" hidden>Spotify öffnen</a>
   <p class="mute small" style="margin:0;text-align:center">Lege die Karte in deinen Zeitstrahl und dreh sie danach um.</p>
   <button class="main" id="bNext">Nächste Karte scannen</button>
   <button class="ghost" id="bReveal">Lösung im Handy zeigen</button>
@@ -198,6 +199,7 @@ code{overflow-wrap:anywhere;color:var(--ink)}summary{cursor:pointer;min-height:3
     <button id="bJoker">Token: überspringen</button>
   </div>
   <div class="msg" id="turnMsg" data-def="Wohin gehört dieses Werk? Tippe auf eine Lücke.">Wohin gehört dieses Werk? Tippe auf eine Lücke.</div>
+  <a class="btn" id="openSp2" href="spotify:" hidden>Spotify öffnen</a>
   <div class="tl" id="tl"></div>
   <div id="after" hidden class="tl"></div>
 </section>
@@ -252,12 +254,18 @@ function silentWav() {
   v.setUint32(24,8000,true); v.setUint32(28,8000,true); v.setUint16(32,1,true); v.setUint16(34,8,true); s(36,"data"); v.setUint32(40,n,true); b.fill(128,44);
   return "data:audio/wav;base64," + btoa(String.fromCharCode(...b));
 }
-function unlock() { if (unlocked) return; unlocked = true; au.src = silentWav(); au.play().catch(() => { unlocked = false; }); }
+function unlock() { ZK.activate(); if (unlocked) return; unlocked = true; au.src = silentWav(); au.play().catch(() => { unlocked = false; }); }
 let current = null, mode = "mp3", spPlaying = false, spPos = 0, spDur = 0, poll = 0;
-const say = t => { $("turnMsg").textContent = t || $("turnMsg").dataset.def || ""; $("playMsg").textContent = t; };
+const say = (t, info) => { if ($("after").hidden) $("turnMsg").textContent = t || $("turnMsg").dataset.def || ""; $("playMsg").textContent = t; $("playMsg").classList.toggle("bad", !info); needApp(false); };
+/* Rückfall: Spotify-App schläft. Knopf öffnet sie, beim Zurückkommen startet die Musik von selbst. */
+let retryOnReturn = false;
+function needApp(on) { retryOnReturn = on; $("openSp").hidden = $("openSp2").hidden = !on; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && retryOnReturn) { needApp(false); play(true); } });
 function errText(e) {
   if (e.code === "login") return "Bitte zuerst auf der Startseite mit Spotify verbinden.";
-  if (e.code === "nodevice") return "Spotify-App öffnen, kurz irgendetwas abspielen und pausieren, dann zurückkommen und erneut auf Abspielen tippen.";
+  if (e.code === "nodevice") return "Die Spotify-App ist eingeschlafen. Einmal öffnen und zurückkommen, dann startet die Musik.";
+  if (e.code === "tap") return "Bitte einmal auf Abspielen tippen.";
+  if (e.code === "limit") return "Spotify ist gerade überlastet. Kurz warten und erneut auf Abspielen tippen.";
   if (e.code === "premium") return "Spotify verweigert das Abspielen. Ist das Konto Premium und im Spotify-Dashboard eingetragen?";
   return "Spotify-Fehler: " + e.message;
 }
@@ -281,17 +289,22 @@ function load(w) {
   else { mode = "none"; say("Für dieses Werk ist noch keine Aufnahme hinterlegt."); }
 }
 au.addEventListener("loadedmetadata", () => { const s = +au.dataset.start || 0; if (s && au.duration > s) au.currentTime = s; });
-async function play(fresh) {
+let playRun = 0, starting = false;
+async function play(fresh, tapped) {
   if (mode === "mp3") { if (fresh || au.currentTime >= clipEnd - .3) au.currentTime = clipStart; try { await au.play(); } catch (e) { setPlayLabels(); } return; }
   if (mode !== "spotify") return;
+  const run = ++playRun; starting = true; say("Musik startet …", true);
   try {
-    if (fresh || !spDur || spPos >= clipEnd - .5) { await ZK.play(current.spotify, clipStart); spPos = clipStart; } else await ZK.resume();
-    spPlaying = true; spDur = spDur || 1; say(""); armEnd(spPos); startPoll();
-  } catch (e) { spPlaying = false; say(errText(e)); }
+    if (fresh || !spDur || spPos >= clipEnd - .5) { await ZK.play(current.spotify, clipStart, tapped); spPos = clipStart; } else await ZK.resume();
+    if (run !== playRun) { if (!starting && !spPlaying) ZK.pause(); return; } // inzwischen abgebrochen oder neue Karte
+    starting = false; spPlaying = true; spDur = spDur || 1; say(""); armEnd(spPos); startPoll();
+  } catch (e) { if (run !== playRun) return; starting = false; spPlaying = false; say(errText(e)); needApp(e.code === "nodevice"); }
   setPlayLabels();
 }
 async function pauseIt() {
-  clearTimeout(endTimer); clearInterval(tick);
+  clearTimeout(endTimer); clearInterval(tick); clearInterval(poll);
+  if (starting) { playRun++; starting = false; say(""); }
+  needApp(false);
   if (mode === "mp3") au.pause();
   else if (mode === "spotify" && spPlaying) { spPlaying = false; await ZK.pause(); }
   setPlayLabels();
@@ -300,7 +313,7 @@ function startPoll() {
   clearInterval(poll);
   poll = setInterval(async () => {
     if (mode !== "spotify") return clearInterval(poll);
-    try { const st = await ZK.state(); if (st && st.item && st.item.id === current.spotify) { spPos = st.progress_ms / 1000; spDur = st.item.duration_ms / 1000; spPlaying = st.is_playing; } } catch (e) {}
+    try { const st = await ZK.state(); if (spPlaying && st && st.item && (st.local || st.item.id === current.spotify)) { spPos = st.progress_ms / 1000; spDur = st.item.duration_ms / 1000; spPlaying = st.is_playing; } } catch (e) {}
     if (spPlaying && spPos >= clipEnd) clipDone();
     else if (spPlaying) armEnd(spPos);
     else { clearTimeout(endTimer); clearInterval(tick); showProg(spPos); }
@@ -317,25 +330,27 @@ function setPlayLabels() {
 ["play","pause","playing","ended"].forEach(e => au.addEventListener(e, setPlayLabels));
 au.addEventListener("timeupdate", () => { if (mode !== "mp3") return; if (au.currentTime >= clipEnd) au.pause(); showProg(au.currentTime); });
 au.addEventListener("error", () => { if (mode === "mp3" && current && !au.src.startsWith("data:")) say("Aufnahme konnte nicht geladen werden. Internet prüfen."); });
-const toggle = () => isPlaying() ? pauseIt() : play(false);
+const toggle = () => { unlock(); if (starting) return; isPlaying() ? pauseIt() : play(false, true); };
 $("bPlay").onclick = toggle; $("bPlay2").onclick = toggle;
-$("bRestart").onclick = () => play(true);
+$("bRestart").onclick = () => { unlock(); if (!starting) play(true, true); };
 
 /* Spotify-Verbindung */
 function renderSpotify() {
   const on = ZK.loggedIn(), n = W.filter(w => w.spotify).length;
   $("spStatus").textContent = `${on ? "Spotify verbunden" : "Spotify nicht verbunden"} · ${n} von ${W.length} Werken haben einen Spotify-Track`;
-  $("bSpotify").textContent = on ? "Spotify trennen" : "Mit Spotify verbinden";
+  const old = on && !ZK.canStream();
+  if (old) $("spStatus").textContent = "Bitte einmal neu mit Spotify verbinden. Danach spielt die Musik direkt hier und die Spotify-App muss nicht mehr offen sein.";
+  $("bSpotify").textContent = old ? "Neu verbinden" : on ? "Spotify trennen" : "Mit Spotify verbinden";
   $("clientId").value = ZK.clientId();
 }
 $("bSpotify").onclick = async () => {
-  if (ZK.loggedIn()) { ZK.logout(); renderSpotify(); return; }
+  if (ZK.loggedIn() && ZK.canStream()) { ZK.logout(); renderSpotify(); return; }
   if (!ZK.clientId()) { $("setDetails").open = true; $("clientId").focus(); $("spStatus").textContent = "Zuerst die Spotify Client ID eintragen."; return; }
   try { await ZK.login("index.html"); } catch (e) { $("spStatus").textContent = "Anmeldung nicht möglich: " + e.message; }
 };
 $("clientId").onchange = e => { ZK.LS.set("zk-client-id", e.target.value.trim()); renderSpotify(); };
 $("redirectShow").textContent = ZK.redirectUri();
-renderSpotify();
+renderSpotify(); ZK.initPlayer();
 
 /* Scanner-JS */
 let stream = null, raf = 0;
