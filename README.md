@@ -7,7 +7,7 @@ Handy-Web-App (auf dem iPhone über Safari „Zum Home-Bildschirm“) plus druck
 - `karten.html`: Druckseite für die Karten (beidseitig, Wenden an der langen Kante)
 - `pflege.html`: Spielleitung: pro Werk Spotify-Track suchen und Startpunkt (markantes Thema) setzen
 - `works.js`: Werkliste v2 mit 569 Werken (aus `tools/werkliste_to_works.py` + `tools/hints.json`). Die `id` eines Werks bestimmt den QR-Code und darf nach dem Drucken nicht mehr geändert werden.
-- `spotify.js`: Spotify-Anmeldung (PKCE) und Steuerung der Spotify-App über Spotify Connect
+- `spotify.js`: Spotify-Anmeldung (PKCE) und Player direkt in der Seite (Web Playback SDK), ersatzweise Steuerung der Spotify-App über Spotify Connect
 - `config.js`: Spotify Client ID
 
 ## Spotify einrichten (einmalig, Premium nötig)
